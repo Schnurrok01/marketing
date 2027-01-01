@@ -16,10 +16,14 @@
   color-scheme:light;
   --rot:#7A1F33; --rot-dunkel:#5E1526; --hauch:#FAF3F5; --hauch2:#F3E4E8;
   --linie:#E9DEE1; --rand:#94808A; --tinte:#2A1A1E; --leise:#6B585E;
-  --r:10px;
+  --r:.625rem;
+  --abstand:1.25rem;  /* zwischen allen Karten und Blöcken */
+  --innen:.75rem;     /* zwischen Bausteinen in einer Karte */
 }
+/* Die Grundgröße wächst mit dem Fenster: 16px bis etwa 1450px Breite, 20px ab etwa 2400px. */
+html{font-size:clamp(100%,.62rem + .42vw,125%)}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinte);background:#fff}
+body{margin:0;font:.9375rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinte);background:#fff}
 h1,h2,h3,p,ul{margin:0}
 h1{font-size:1.6rem;font-weight:650;letter-spacing:-.01em}
 h2{font-size:1rem;font-weight:650}
@@ -30,176 +34,191 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--rot);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .leise{color:var(--leise)} .klein{font-size:.85rem}
-.skip{position:absolute;left:-999px;top:8px;background:#fff;padding:8px 12px;z-index:9}
-.skip:focus{left:8px}
+.skip{position:absolute;left:-999px;top:.5rem;background:#fff;padding:.5rem .75rem;z-index:9}
+.skip:focus{left:.5rem}
 
 /* Grundaufbau */
-.app{display:grid;grid-template-columns:212px minmax(0,1fr);min-height:100dvh}
-.seite{border-right:1px solid var(--linie);padding:24px 14px;position:sticky;top:0;height:100dvh;overflow:auto}
-.marke{display:flex;align-items:center;gap:10px;font-weight:650;padding:0 10px 22px}
-.marke i{width:22px;height:22px;border-radius:6px;background:var(--rot);display:block}
-nav a{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:8px;color:var(--leise);text-decoration:none;margin-bottom:2px}
+.app{display:grid;grid-template-columns:13.25rem minmax(0,1fr);min-height:100dvh}
+.seite{border-right:1px solid var(--linie);padding:1.5rem .875rem;position:sticky;top:0;height:100dvh;overflow:auto}
+.marke{display:flex;align-items:center;gap:.625rem;font-weight:650;padding:0 .625rem 1.375rem}
+.marke i{width:1.375rem;height:1.375rem;border-radius:.375rem;background:var(--rot);display:block}
+nav a{display:flex;align-items:center;gap:.6875rem;padding:.5625rem .625rem;border-radius:.5rem;color:var(--leise);text-decoration:none;margin-bottom:2px}
 nav a:hover{background:var(--hauch)}
 nav a[aria-current]{background:var(--hauch2);color:var(--rot);font-weight:600}
-nav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-main{padding:28px 36px 64px;max-width:1240px;width:100%;outline:none}
-.kopf{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:22px}
-.kopf h1{margin-right:auto}
-.reihe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+nav svg{width:1.1875rem;height:1.1875rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{padding:1.75rem 2.25rem 4rem;width:100%;min-width:0;outline:none}
+main>*+*,.fluss>*+*{margin-top:var(--abstand)}
+.kopf{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;min-height:2.25rem}
+.kopf h1,.leiste h2{margin-right:auto}
+.kopf h1{line-height:1.3}
+.reihe{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 .zwischen{justify-content:space-between}
 
 /* Bausteine */
-.btn{border:1px solid var(--linie);background:#fff;border-radius:8px;padding:7px 13px;min-height:36px}
+.btn{border:1px solid var(--linie);background:#fff;border-radius:.5rem;padding:.4375rem .8125rem;min-height:2.25rem}
 .btn:hover{border-color:var(--rot);color:var(--rot)}
 .btn.haupt{background:var(--rot);border-color:var(--rot);color:#fff;font-weight:600}
 .btn.haupt:hover{background:var(--rot-dunkel);color:#fff}
-.btn.text{border-color:transparent;color:var(--rot);padding-inline:8px;background:none}
+.btn.text{border-color:transparent;color:var(--rot);padding-inline:.5rem;background:none}
 .btn.text:hover{background:var(--hauch)}
-.btn.eng{padding:3px 10px;min-height:30px;font-size:.86rem}
-.feld,select,textarea,input:not([type=checkbox],[type=color],[type=file],[type=radio]){border:1px solid var(--rand);border-radius:8px;padding:7px 10px;background:#fff;width:100%;min-height:36px}
-.kopf select{width:auto;max-width:210px}
-input[type=checkbox]{width:18px;height:18px;accent-color:var(--rot);flex:none;margin:0}
-input[type=color]{width:38px;height:36px;padding:3px;border:1px solid var(--rand);border-radius:8px;background:#fff}
-.karte{border:1px solid var(--linie);border-radius:var(--r);padding:18px;min-width:0}
-.karte>h2,.karte>.reihe:first-child{margin-bottom:12px}
-.raster{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.btn.eng{padding:3px .625rem;min-height:1.875rem;font-size:.86rem}
+.feld,select,textarea,input:not([type=checkbox],[type=color],[type=file],[type=radio]){border:1px solid var(--rand);border-radius:.5rem;padding:.4375rem .625rem;background:#fff;width:100%;min-height:2.25rem}
+.kopf select{width:auto;max-width:13.125rem}
+input[type=checkbox]{width:1.125rem;height:1.125rem;accent-color:var(--rot);flex:none;margin:0}
+input[type=color]{width:2.375rem;height:2.25rem;padding:3px;border:1px solid var(--rand);border-radius:.5rem;background:#fff}
+.karte{border:1px solid var(--linie);border-radius:var(--r);padding:var(--abstand);min-width:0;display:flex;flex-direction:column;gap:var(--innen)}
+.karte>.btn{align-self:flex-start}
+.karte>h2,.karte>.reihe:first-child{min-height:2rem;margin-top:-.3rem;display:flex;align-items:center}
+.karte>.reihe:first-child{flex-wrap:nowrap}
+.karte>.reihe:first-child>.btn.text{margin-right:calc(-.5rem - 1px);flex:none}
+.karte.kpi,.karte.vorschlag{gap:.25rem}.karte.vorschlag .btn{margin-top:.5rem}
+.karte>.unten{margin-top:auto}
+form.stapel,.stapel{display:flex;flex-direction:column;gap:var(--innen)}
+.raster{display:grid;gap:var(--abstand);grid-template-columns:repeat(2,minmax(0,1fr))}
 .raster.drei{grid-template-columns:repeat(3,minmax(0,1fr))}
 .breit{grid-column:1/-1}
-.zeile{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--linie)}
-li.zeile:first-child{border-top:0}
+.zeile{display:flex;gap:.625rem;align-items:center;padding:.5rem 0;border-top:1px solid var(--linie)}
+li.zeile:first-child{border-top:0;padding-top:0}.karte li.zeile:last-child{padding-bottom:0}
+.zeile{min-height:2.75rem}.karte li.zeile:is(:first-child,:last-child){min-height:2.25rem}
 .zeile .haupttext{flex:1;min-width:0}
 .link{border:0;background:none;padding:2px 0;text-align:left;max-width:100%;overflow-wrap:anywhere}
 .link:hover{color:var(--rot);text-decoration:underline}
 .fertig .link{text-decoration:line-through;color:var(--leise)}
-.punkt{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--f,#999);flex:none}
-.tag{display:inline-flex;align-items:center;gap:6px;border-radius:20px;border:1px solid var(--linie);padding:1px 9px;font-size:.8rem;color:var(--leise);white-space:nowrap}
+.punkt{display:inline-block;width:.5625rem;height:.5625rem;border-radius:50%;background:var(--f,#999);flex:none}
+.tag{display:inline-flex;align-items:center;gap:.375rem;border-radius:1.25rem;border:1px solid var(--linie);padding:1px .5625rem;font-size:.8rem;color:var(--leise);white-space:nowrap}
 .tag.rot{border-color:var(--rot);color:var(--rot)}
-.leer{color:var(--leise);padding:8px 0}
-.hinweis{background:var(--hauch);border:1px solid var(--hauch2);border-left:3px solid var(--rot);border-radius:8px;padding:12px 16px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.hinweis p{flex:1;min-width:220px}
-.chips{display:flex;flex-wrap:wrap;gap:7px}
-.chip{border:1px solid var(--linie);background:#fff;border-radius:20px;padding:4px 13px;min-height:32px;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.leer{color:var(--leise)}
+.hinweis{background:var(--hauch);border:1px solid var(--hauch2);border-left:3px solid var(--rot);border-radius:.5rem;padding:.75rem var(--abstand);display:flex;flex-wrap:wrap;gap:.625rem;align-items:center}
+.hinweis p{flex:1;min-width:13.75rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4375rem}
+.chip{border:1px solid var(--linie);background:#fff;border-radius:1.25rem;padding:.25rem .875rem;min-height:2.25rem;display:inline-flex;align-items:center;gap:.4375rem;cursor:pointer}
 .chip:hover{border-color:var(--rot)}
 .chip[aria-pressed=true],.chip:has(input:checked){background:var(--rot);border-color:var(--rot);color:#fff}
 .chip input{position:absolute;opacity:0;pointer-events:none}
 .chip:has(:focus-visible){outline:2px solid var(--rot);outline-offset:2px}
-.um{display:inline-flex;border:1px solid var(--linie);border-radius:8px;overflow:hidden}
-.um button{border:0;background:#fff;padding:7px 14px;min-height:34px}
+.um{display:inline-flex;border:1px solid var(--linie);border-radius:.5rem;overflow:hidden}
+.um button{border:0;background:#fff;padding:.375rem .875rem;min-height:calc(2.25rem - 2px)}
 .um button[aria-pressed=true]{background:var(--hauch2);color:var(--rot);font-weight:600}
 .um button:focus-visible{outline-offset:-2px}
 
 /* Notizen */
-.notizen{display:grid;grid-template-columns:200px 260px minmax(0,1fr);border:1px solid var(--linie);border-radius:var(--r);min-height:68vh}
-.notizen>*{padding:14px;min-width:0}.notizen>*+*{border-left:1px solid var(--linie)}
-.ordner{display:flex;align-items:center;border-radius:7px}
-.ordner>button:first-child{flex:1;border:0;background:none;text-align:left;padding:6px 8px;min-width:0;overflow-wrap:anywhere}
+.notizen{display:grid;grid-template-columns:14rem 18rem minmax(0,1fr);border:1px solid var(--linie);border-radius:var(--r);min-height:68vh}
+.notizen>*{padding:1rem;min-width:0;display:flex;flex-direction:column;gap:var(--innen)}.notizen .btn{align-self:flex-start}.notizen h2{padding:0 .5rem;min-height:2.25rem;display:flex;align-items:center}.notizen>*+*{border-left:1px solid var(--linie)}
+.ordner{display:flex;align-items:center;border-radius:.4375rem}
+.ordner>button:first-child{flex:1;border:0;background:none;text-align:left;padding:.375rem .5rem;min-width:0;overflow-wrap:anywhere}
 .ordner:hover{background:var(--hauch)}.ordner.an{background:var(--hauch2);color:var(--rot);font-weight:600}
-.mini{border:0;background:none;padding:2px 8px;min-width:28px;min-height:28px;border-radius:6px;color:var(--leise)}
+.mini{border:0;background:none;padding:2px .5rem;min-width:1.75rem;min-height:1.75rem;border-radius:.375rem;color:var(--leise)}
 .mini:hover{background:var(--hauch2);color:var(--rot)}
-.nkarte{display:block;width:100%;border:0;background:none;text-align:left;padding:10px;border-radius:8px;overflow-wrap:anywhere}
+.nkarte{display:block;width:100%;border:0;background:none;text-align:left;padding:.625rem;border-radius:.5rem;overflow-wrap:anywhere}
 .nkarte:hover{background:var(--hauch)}.nkarte[aria-pressed=true]{background:var(--hauch2)}
 .nkarte b{display:block;font-weight:600}
-.editor{display:flex;flex-direction:column;gap:10px}
+
 .editor .titel{border:0!important;font-size:1.25rem;font-weight:650;padding-inline:0!important;border-radius:0!important}
-.editor textarea{flex:1;border:0;resize:none;padding:0;min-height:300px;border-radius:0;line-height:1.65}
+.editor textarea{flex:1;border:0;resize:none;padding:0;min-height:18.75rem;border-radius:0;line-height:1.65}
 
 /* Monat */
 .monat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--linie);border-left:1px solid var(--linie)}
-.wtag{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));color:var(--leise);font-size:.82rem;padding-bottom:6px}
-.wtag span{padding-left:8px}
-.tag-zelle{border-right:1px solid var(--linie);border-bottom:1px solid var(--linie);min-height:108px;padding:5px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.wtag{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));color:var(--leise);font-size:.82rem;padding-bottom:.375rem}
+.wtag span{padding-left:.5rem}
+.tag-zelle{border-right:1px solid var(--linie);border-bottom:1px solid var(--linie);min-height:6.75rem;padding:.3125rem;display:flex;flex-direction:column;gap:.25rem;min-width:0}
 .tag-zelle.aus{background:#FCFAFA}.tag-zelle.aus .tnr{color:#8A767D}
 .tag-zelle.ziel{background:var(--hauch2)}
-.tnr{border:0;background:none;align-self:flex-start;font-size:.82rem;color:var(--leise);border-radius:12px;min-width:26px;min-height:26px;padding:0 6px}
+.tnr{border:0;background:none;align-self:flex-start;font-size:.82rem;color:var(--leise);border-radius:.75rem;min-width:1.625rem;min-height:1.625rem;padding:0 .375rem}
 .tnr:hover{background:var(--hauch2);color:var(--rot)}
 .heute .tnr{background:var(--rot);color:#fff;font-weight:600}
 .tnr .lang{display:none}
-.post{display:block;position:relative;color:inherit;text-decoration:none;border:1.5px solid var(--f,#94808A);background:#fff;border-radius:7px;padding:3px 7px;text-align:left;font-size:.8rem;line-height:1.35;width:100%;min-width:0;overflow:hidden}
+.post{display:block;position:relative;color:inherit;text-decoration:none;border:1.5px solid var(--f,#94808A);background:#fff;border-radius:.4375rem;padding:3px .4375rem;text-align:left;font-size:.8rem;line-height:1.35;width:100%;min-width:0;overflow:hidden}
 .post b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .post span{color:var(--leise)}
 .post.idee{border-style:dashed}.post.geplant,.post.live{background:color-mix(in srgb,var(--f,#94808A) 16%,#fff)}
 .post[draggable=true]{cursor:grab}
 .post:hover{box-shadow:0 0 0 2px var(--hauch2)}
-.termin{border:0;border-left:3px solid var(--f,#94808A);background:color-mix(in srgb,var(--f,#94808A) 10%,#fff);border-radius:5px;padding:2px 7px;text-align:left;font-size:.8rem;line-height:1.35;width:100%;overflow:hidden;min-width:0}
+.termin{border:0;border-left:3px solid var(--f,#94808A);background:color-mix(in srgb,var(--f,#94808A) 10%,#fff);border-radius:.3125rem;padding:2px .4375rem;text-align:left;font-size:.8rem;line-height:1.35;width:100%;overflow:hidden;min-width:0}
 .termin.fokus{background:var(--rot);color:#fff;border-left-color:var(--rot-dunkel)}
 .termin.aufgabe{background:#fff;border:1px solid var(--linie)}
-.planung{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:20px}
-.ablage{display:flex;flex-direction:column;gap:7px}
+.planung{display:grid;grid-template-columns:minmax(0,1fr) 16rem;gap:var(--abstand)}.planung.weit{grid-template-columns:minmax(0,1fr) 23rem;align-items:start}
+.ablage{display:flex;flex-direction:column;gap:.5rem}
 .ablage.ziel{background:var(--hauch2)}
-.spalten{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
-.spalte{background:var(--hauch);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:7px;min-height:160px}
+.spalten{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--abstand)}
+.spalte{background:var(--hauch);border-radius:var(--r);padding:1rem;display:flex;flex-direction:column;gap:.5rem;min-height:10rem}
 .spalte.ziel{background:var(--hauch2)}
-.legende{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:.82rem;color:var(--leise)}
-.legende i{display:inline-block;width:18px;height:12px;border:1.5px solid var(--leise);border-radius:4px;margin-right:6px;vertical-align:-1px}
+.legende{display:flex;flex-wrap:wrap;gap:.5rem 1rem;font-size:.82rem;color:var(--leise)}
+.legende i{display:inline-block;width:1.125rem;height:.75rem;border:1.5px solid var(--leise);border-radius:.25rem;margin-right:.375rem;vertical-align:-1px}
 
 /* Woche */
 .woche{overflow-x:auto;position:relative}
-.wgitter{display:grid;grid-template-columns:46px repeat(7,minmax(92px,1fr));min-width:700px}
-.wkopf{padding:6px;border-left:1px solid var(--linie);border-bottom:1px solid var(--linie);display:flex;flex-direction:column;gap:3px;min-width:0}
+.wgitter{display:grid;grid-template-columns:2.875rem repeat(7,minmax(5.75rem,1fr));min-width:43.75rem}
+.wkopf{padding:.375rem;border-left:1px solid var(--linie);border-bottom:1px solid var(--linie);display:flex;flex-direction:column;gap:3px;min-width:0}
 .wkopf.heute>b{color:var(--rot)}
-.wtagspalte{position:relative;border-left:1px solid var(--linie);background:repeating-linear-gradient(#fff 0 47px,var(--linie) 47px 48px)}
-.wtagspalte .slot{display:block;width:100%;height:48px;border:0;background:none;padding:0}
+.wtagspalte{position:relative;border-left:1px solid var(--linie);background:repeating-linear-gradient(#fff 0 calc(3rem - 1px),var(--linie) calc(3rem - 1px) 3rem)}
+.wtagspalte .slot{display:block;width:100%;height:3rem;border:0;background:none;padding:0}
 .wtagspalte .slot:hover{background:var(--hauch)}
 .wtagspalte .slot:focus-visible{outline-offset:-2px}
 .wtagspalte .termin{position:absolute;z-index:1}
-.wstd{font-size:.75rem;color:var(--leise);height:48px;text-align:right;padding-right:6px}
+.wstd{font-size:.75rem;color:var(--leise);height:3rem;text-align:right;padding-right:.375rem}
 
 /* Insights */
 .zahl{font-size:1.8rem;font-weight:650;letter-spacing:-.02em;line-height:1.3}
-.balken{display:grid;grid-template-columns:minmax(80px,130px) 1fr auto;gap:10px;align-items:center;padding:5px 0;font-size:.9rem}
+.balken{display:grid;grid-template-columns:minmax(5rem,8.125rem) 1fr auto;gap:.625rem;align-items:center;min-height:1.5rem;font-size:.9rem}
 .balken>span:first-child{overflow-wrap:anywhere}
-.bahn{height:12px;background:var(--hauch);border-radius:4px;position:relative}
-.bahn i{display:block;height:100%;border-radius:4px;background:#C9B4BA}
+.bahn{height:.75rem;background:var(--hauch);border-radius:.25rem;position:relative}
+.bahn i{display:block;height:100%;border-radius:.25rem;background:#C9B4BA}
 .bahn i.top{background:var(--rot)}
 .bahn u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--tinte)}
 .vorschlag{border:1.5px solid var(--rot);background:var(--hauch)}
 table{border-collapse:collapse;width:100%;font-size:.88rem}
-th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--linie);vertical-align:top}
+th,td{text-align:left;padding:.4375rem .5625rem;border-bottom:1px solid var(--linie);vertical-align:top}
 th{font-weight:600;color:var(--leise)}
 .scroll{overflow-x:auto;position:relative}
 
 /* Dialoge */
-dialog{border:0;border-radius:14px;padding:0;width:min(640px,calc(100vw - 24px));max-height:min(92dvh,900px);color:inherit;box-shadow:0 20px 60px #2A1A1E40}
+dialog{border:0;border-radius:.875rem;padding:0;width:min(40rem,calc(100vw - 1.5rem));max-height:min(92dvh,56.25rem);color:inherit;box-shadow:0 1.25rem 3.75rem #2A1A1E40}
 dialog:modal{overscroll-behavior:contain}
 dialog::backdrop{background:#2A1A1E66;overflow:hidden;overscroll-behavior:contain}
 dialog h1{font-size:1.2rem}
-.dkopf{display:flex;justify-content:space-between;align-items:center;padding:18px 22px 6px}
-.dinhalt{padding:10px 22px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.dkopf{display:flex;justify-content:space-between;align-items:center;padding:var(--abstand) var(--abstand) .25rem}
+.dinhalt{padding:.75rem var(--abstand) var(--abstand);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .dinhalt>.ganz{grid-column:1/-1}
 .dinhalt label.l,.l{display:block;font-size:.86rem;font-weight:600}
-.l>input,.l>select,.l>textarea{font-weight:400;margin-top:4px;font-size:.95rem}
-fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-size:.86rem;font-weight:600;padding:0;margin-bottom:6px}
-.dfuss{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--linie);padding:12px 22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.l>input[type=color]{display:block;width:100%}
+.l>input,.l>select,.l>textarea{font-weight:400;margin-top:.25rem;font-size:.95rem}
+fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-size:.86rem;font-weight:600;padding:0;margin-bottom:.375rem}
+.dfuss{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--linie);padding:.75rem var(--abstand);display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 .dfuss .platz{flex:1}
-.warn{color:var(--rot);font-size:.88rem;visibility:hidden;flex-basis:100%}
+.warn{color:var(--rot);font-size:.88rem;visibility:hidden;position:absolute;right:var(--abstand);bottom:100%;background:#fff;border:1px solid var(--rot);border-radius:.5rem;padding:.25rem .75rem;margin-bottom:.5rem}
 .warn.da{visibility:visible}
-.check{display:flex;gap:8px;align-items:center;margin-bottom:6px}
-.werte{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.check{display:flex;gap:.5rem;align-items:center;margin-bottom:.375rem}
+.saeule{display:grid;grid-template-columns:minmax(0,1fr) 5.5rem auto 2rem;gap:.5rem;align-items:center;margin-bottom:.5rem}
+.saeulen{display:flex;flex-wrap:wrap;gap:.375rem;margin-top:.25rem}
+.raster.einst{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ganz-hoch{flex:1}
+.werte{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
 .werte label{font-size:.78rem;color:var(--leise)}
 [hidden]{display:none!important}
 
 /* Meldungen */
-#meldungen{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:10px;width:min(360px,calc(100vw - 36px));z-index:5;max-height:80dvh;overflow:auto}
-.meldung{background:var(--tinte);color:#fff;border-radius:10px;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.meldung p{flex:1;min-width:150px;overflow-wrap:anywhere}
+#meldungen{position:fixed;right:1.125rem;bottom:1.125rem;display:flex;flex-direction:column;gap:.625rem;width:min(22.5rem,calc(100vw - 2.25rem));z-index:5;max-height:80dvh;overflow:auto}
+.meldung{background:var(--tinte);color:#fff;border-radius:.625rem;padding:.75rem 1rem;display:flex;gap:.625rem;align-items:center;flex-wrap:wrap}
+.meldung p{flex:1;min-width:9.375rem;overflow-wrap:anywhere}
 .meldung .btn{background:none;border-color:#ffffff80;color:#fff}
-.meldung.alarm{background:#fff;color:inherit;border:1.5px solid var(--rot);box-shadow:0 10px 30px #2A1A1E30}
+.meldung.alarm{background:#fff;color:inherit;border:1.5px solid var(--rot);box-shadow:0 .625rem 1.875rem #2A1A1E30}
 .meldung.alarm .btn{color:inherit;border-color:var(--linie)}
 
 @media(max-width:1080px){
-  .notizen{grid-template-columns:160px 200px minmax(0,1fr)}
-  .planung{grid-template-columns:1fr}.ablage{order:-1}
-  main{padding-inline:22px}
+  .zeile{flex-wrap:wrap}.zeile .haupttext{flex-basis:60%}
+  .notizen{grid-template-columns:10rem 12.5rem minmax(0,1fr)}
+  .planung{grid-template-columns:1fr}.planung.weit{grid-template-columns:1fr}.ablage{order:-1}
+  main{padding-inline:1.375rem}
 }
 @media(max-width:760px){
   .app{display:block}
-  .seite{position:fixed;inset:auto 0 0 0;height:auto;z-index:4;background:#fff;border:0;border-top:1px solid var(--linie);padding:4px 6px calc(4px + env(safe-area-inset-bottom));overflow-x:auto}
+  .seite{position:fixed;inset:auto 0 0 0;height:auto;z-index:4;background:#fff;border:0;border-top:1px solid var(--linie);padding:.25rem .375rem calc(.25rem + env(safe-area-inset-bottom));overflow-x:auto}
   .marke{display:none}
   nav{display:flex}
-  nav a{flex:1 0 74px;flex-direction:column;gap:2px;font-size:.72rem;padding:6px 2px;margin:0}
-  main{padding:18px 16px 110px}
-  #meldungen{bottom:84px}
-  .raster,.raster.drei,.spalten,.notizen{grid-template-columns:minmax(0,1fr)}
+  nav a{flex:1 0 4.625rem;flex-direction:column;gap:2px;font-size:.72rem;padding:.375rem 2px;margin:0}
+  main{padding:1.125rem 1rem 6.875rem}
+  #meldungen{bottom:5.25rem}
+  .raster,.raster.drei,.raster.einst,.spalten,.notizen{grid-template-columns:minmax(0,1fr)}
   .notizen>*+*{border-left:0;border-top:1px solid var(--linie)}
   .wtag{display:none}
   .monat{display:block;border-left:0}
@@ -208,7 +227,8 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-size:.86rem;font-we
   .tnr .lang{display:inline}
   .werte{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(max-width:480px){.um{max-width:100%}.um button{padding-inline:9px;font-size:.9rem;min-width:0}.zeile{flex-wrap:wrap}.zeile .haupttext{flex-basis:60%}.dinhalt{grid-template-columns:1fr}}
+@media(max-width:480px){.um{max-width:100%}.um button{padding-inline:9px;font-size:.9rem;min-width:0}.dinhalt{grid-template-columns:1fr}}
+@media(min-width:1700px){.raster.einst,.raster.auswertung{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:no-preference){.btn,.chip,nav a{transition:background .12s,border-color .12s}}
 </style>
 </head>
@@ -264,7 +284,7 @@ const neu = () => ({
   v: 1, projects: [], folders: [], notes: [], tasks: [], events: [], posts: [], followers: [], rivals: [], reminders: [], fired: {},
   channels: [['ig', 'Instagram', 'IG', '#7A1F33'], ['li', 'LinkedIn', 'LI', '#4F6272'], ['tt', 'TikTok', 'TT', '#2A1A1E'], ['web', 'Website', 'Web', '#B4654A']]
     .map(([id, name, short, color]) => ({id, name, short, color, hidden: false})),
-  topics: [{id: 'wissen', name: 'Wissen', target: 50}, {id: 'einblicke', name: 'Einblicke', target: 30}, {id: 'verkauf', name: 'Verkauf', target: 20}],
+  topics: [{id: 'wissen', name: 'Wissen', target: 50, project: ''}, {id: 'einblicke', name: 'Einblicke', target: 30, project: ''}, {id: 'verkauf', name: 'Verkauf', target: 20, project: ''}],
   formats: ['Reel', 'Karussell', 'Bild', 'Story', 'Video', 'Textbeitrag', 'Blogartikel'],
   settings: {lastBackup: '', since: heute(), demo: false}
 });
@@ -272,7 +292,7 @@ const neu = () => ({
 function pruefen(x) {
   if (!x || typeof x !== 'object' || x.v !== 1 || !Array.isArray(x.posts) || !Array.isArray(x.notes)) throw new Error('Das ist keine Sicherung aus dem Marketing Tool.');
   const n = neu(), s = (v, m = 50000) => typeof v === 'string' ? v.slice(0, m) : typeof v === 'number' ? String(v) : '';
-  const id = v => /^[\w-]{1,40}$/.test(v) ? v : '', ja = v => v === true;
+  const id = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : '', ja = v => v === true;
   const d = v => /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(tagVon(v)) ? v : '', t = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : '';
   const dt = v => typeof v === 'string' && d(v.slice(0, 10)) && t(v.slice(11)) ? v : '', f = v => /^#[0-9a-f]{6}$/i.test(v) ? v : '#7B7377';
   const z = v => v === '' || v == null || !isFinite(v) ? null : Math.max(0, Math.round(+v));
@@ -282,7 +302,7 @@ function pruefen(x) {
   const r = {v: 1,
     projects: liste('projects', o => ({name: s(o.name, 80) || 'Projekt', color: f(o.color)})),
     channels: liste('channels', o => ({name: s(o.name, 40) || 'Kanal', short: s(o.short, 4), color: f(o.color), hidden: ja(o.hidden)})),
-    topics: liste('topics', o => ({name: s(o.name, 40), target: Math.min(100, z(o.target) ?? 0)})),
+    topics: liste('topics', o => ({name: s(o.name, 40), target: Math.min(100, z(o.target) ?? 0), project: id(o.project)})).filter(o => o.name),
     folders: liste('folders', o => ({name: s(o.name, 80) || 'Ordner', parent: id(o.parent)})),
     notes: liste('notes', o => ({title: s(o.title, 300), body: s(o.body, 500000), folder: id(o.folder), project: id(o.project), updated: z(o.updated) || Date.now()})),
     tasks: liste('tasks', o => ({title: s(o.title, 300), due: d(o.due), prio: ja(o.prio), project: id(o.project), repeat: eins(o.repeat, WDH, ''), remindAt: dt(o.remindAt), done: ja(o.done), doneAt: d(o.doneAt), note: s(o.note)})),
@@ -295,6 +315,9 @@ function pruefen(x) {
     formats: [...new Set((Array.isArray(x.formats) ? x.formats : n.formats).map(v => s(v, 40)).filter(Boolean))], fired: {},
     settings: {lastBackup: d(x.settings?.lastBackup), since: d(x.settings?.since) || heute(), demo: ja(x.settings?.demo)}};
   for (const k in x.fired || {}) r.fired[s(k, 120)] = 1;
+  // Ältere Daten kennen nur allgemeine Themenbereiche: jedes Projekt bekommt davon eigene Säulen, Beiträge ziehen mit
+  if ((Array.isArray(x.topics) ? x.topics : []).some(o => o && !('project' in o))) { const alt = r.topics.filter(o => !o.project);
+    for (const p of r.projects) if (!r.topics.some(o => o.project === p.id)) for (const o of alt) { const nid = uid(); r.topics.push({...o, id: nid, project: p.id}); r.posts.forEach(b => { if (b.project === p.id && b.topic === o.id) b.topic = nid; }); } }
   // Ordner, deren Elternkette fehlt oder im Kreis läuft, nach oben holen
   for (const o of r.folders) { const weg = new Set([o.id]); let e = o.parent; while (e) { const q = r.folders.find(y => y.id === e); if (!q || weg.has(e)) { o.parent = ''; break; } weg.add(e); e = q.parent; } }
   return r;
@@ -318,7 +341,10 @@ const finde = (k, id) => S[k].find(o => o.id === id);
 const projekt = id => finde('projects', id);
 const kanal = id => finde('channels', id);
 const farbe = id => projekt(id)?.color || '#94808A';
-const ui = {projekt: '', monat: heute().slice(0, 7), kal: 'woche', tag: heute(), plan: 'monat', kanal: '', ordner: '', notiz: '', suche: '', zeitraum: '3', ikanal: '', werkzeug: 'ideen', alter: '60'};
+const saeulen = pid => S.topics.filter(t => t.project === (pid || ''));
+/* gleiche Säule in einem anderen Projekt, erkannt am Namen */
+const saeuleIn = (pid, tid) => saeulen(pid).find(t => t.id === tid || t.name.toLowerCase() === finde('topics', tid)?.name.toLowerCase())?.id || '';
+const ui = {projekt: '', saeule: '', monat: heute().slice(0, 7), kal: 'woche', tag: heute(), plan: 'monat', kanal: '', ordner: '', notiz: '', suche: '', zeitraum: '3', ikanal: '', werkzeug: 'ideen', alter: '60'};
 const passt = o => !ui.projekt || o.project === ui.projekt;
 
 /* ========== Meldungen und Dialoge ========== */
@@ -430,7 +456,7 @@ function exportieren() {
 async function importieren(f) {
   let n; try { n = pruefen(JSON.parse(await f.text())); } catch (e) { return melde(e instanceof SyntaxError ? 'Die Datei ist keine lesbare Sicherung.' : e.message, null, 0); }
   if (!await frage('Sicherung einlesen?', `Die Datei enthält ${n.notes.length} Notizen, ${n.tasks.length} Aufgaben, ${n.events.length} Termine und ${n.posts.length} Beiträge. Sie ersetzt alles, was gerade in diesem Browser gespeichert ist.`, 'Ersetzen')) return;
-  const alt = S; S = n; ui.projekt = ui.ordner = ui.notiz = ui.kanal = ui.ikanal = ''; aendern();
+  const alt = S; S = n; ui.projekt = ui.ordner = ui.notiz = ui.kanal = ui.ikanal = ui.saeule = ''; aendern();
   melde('Sicherung eingelesen.', ['Rückgängig', () => { S = alt; aendern(); }], 20000);
 }
 /* Kalenderdatei nach RFC 5545, Zeiten ohne Zeitzone gelten als Ortszeit */
@@ -545,11 +571,11 @@ function fPost(o, istNeu) {
     <fieldset class="ganz"><legend>Kanäle</legend><div class="chips">${ch.map(c => `<label class="chip"><input type="checkbox" name="ch" value="${c.id}"${sel.includes(c.id) ? ' checked' : ''}>${esc(c.name)}</label>`).join('')}</div></fieldset>
     ${wahlProjekt(o.project)}${wahl('Status', 'status', Object.entries(STATUS), o.status)}
     ${feld('Datum', 'date', o.date, 'type="date"')}${feld('Uhrzeit', 'time', o.time, 'type="time"')}
-    ${wahl('Format', 'format', [['', 'Offen'], ...[...new Set([...S.formats, o.format])].filter(Boolean).map(f => [f, f])], o.format)}${wahl('Themenbereich', 'topic', [['', 'Offen'], ...S.topics.map(t => [t.id, t.name])], o.topic)}
+    ${wahl('Format', 'format', [['', 'Offen'], ...[...new Set([...S.formats, o.format])].filter(Boolean).map(f => [f, f])], o.format)}${wahl('Content-Säule', 'topic', [['', 'Offen'], ...saeulen(o.project).map(t => [t.id, t.name])], o.topic)}
     ${lang('Text', 'text', o.text, 6)}
     <fieldset class="ganz"><legend>Checkliste</legend><div id="cl">${o.checklist.map(checkZeile).join('')}</div><button type="button" class="btn text eng" data-act="cneu">+ Punkt</button></fieldset>
     ${feld('Link zum Beitrag', 'url', o.url, 'type="url" placeholder="https://" pattern="https?://.*"', 1)}
-    <fieldset class="ganz" id="zahlen"><legend>Zahlen</legend>${S.channels.map(c => `<div data-zk="${c.id}" style="margin-bottom:12px"><h3>${esc(c.name)}</h3><div class="werte">${Object.entries(WERTE).map(([k, n]) => `<label>${n}<input type="number" min="0" step="1" inputmode="numeric" data-m="${k}" value="${o.metrics[c.id]?.[k] ?? ''}"></label>`).join('')}</div></div>`).join('')}<p class="leise klein" id="zleer">Wähle zuerst einen Kanal.</p></fieldset>`,
+    <fieldset class="ganz" id="zahlen"><legend>Zahlen</legend>${S.channels.map(c => `<div data-zk="${c.id}" class="stapel" style="gap:.375rem;margin-bottom:1rem"><h3>${esc(c.name)}</h3><div class="werte">${Object.entries(WERTE).map(([k, n]) => `<label>${n}<input type="number" min="0" step="1" inputmode="numeric" data-m="${k}" value="${o.metrics[c.id]?.[k] ?? ''}"></label>`).join('')}</div></div>`).join('')}<p class="leise klein" id="zleer">Wähle zuerst einen Kanal.</p></fieldset>`,
   (w, f) => {
     const metrics = {...o.metrics};
     $$('[data-zk]', f).forEach(z => { const m = Object.fromEntries($$('[data-m]', z).map(i => [i.dataset.m, i.value === '' ? null : Math.round(+i.value)])); if (Object.values(m).some(v => v !== null)) metrics[z.dataset.zk] = m; else delete metrics[z.dataset.zk]; });
@@ -558,7 +584,7 @@ function fPost(o, istNeu) {
     if (w.status !== 'idee' && !w.date) { const e = f.elements.date; e.setCustomValidity('Ab dem Status Entwurf braucht der Beitrag ein Datum.'); e.reportValidity(); e.oninput = f.elements.status.onchange = () => { e.setCustomValidity(''); zahlenZeigen(); }; return false; }
     const i = S.posts.findIndex(p => p.id === o.id); if (i < 0) S.posts.push(neuW); else S.posts[i] = neuW;
   }, {loeschen: !istNeu && (() => loesche('posts', o.id, 'Beitrag'))});
-  zahlenZeigen(); dlg.querySelector('form').addEventListener('change', zahlenZeigen);
+  zahlenZeigen(); const f = $('#dform'); f.addEventListener('change', e => { zahlenZeigen(); if (e.target.name === 'project') { const t = f.elements.topic; t.innerHTML = opt([['', 'Offen'], ...saeulen(e.target.value).map(t => [t.id, t.name])], saeuleIn(e.target.value, t.value)); } });
 }
 function zahlenZeigen() {
   const f = $('#dform'), z = $('#zahlen'); if (!z) return;
@@ -570,12 +596,24 @@ function fRival(o = {}) {
     ${feld('Link', 'url', o.url, 'type="url" placeholder="https://" pattern="https?://.*"', 1)}${lang('Was fällt auf?', 'note', o.note)}`,
   w => setze('rivals', o.id, o.id ? w : {...w, date: heute()}), {loeschen: o.id && (() => loesche('rivals', o.id, 'Notiz'))});
 }
-function fProjekt(o = {}) {
-  dialog(o.id ? 'Projekt bearbeiten' : 'Neues Projekt', `${feld('Name', 'name', o.name, 'required maxlength="80" autofocus')}${feld('Farbe', 'color', o.color || FARBEN[S.projects.length % FARBEN.length], 'type="color"')}`, w => setze('projects', o.id, w),
-  {loeschen: o.id && (async () => { if (!await frage('Projekt löschen?', 'Notizen, Aufgaben, Termine und Beiträge bleiben erhalten und stehen danach ohne Projekt da.', 'Löschen')) return;
-    for (const k of ['notes', 'tasks', 'events', 'posts', 'reminders']) S[k].forEach(x => { if (x.project === o.id) x.project = ''; });
-    S.projects = S.projects.filter(p => p.id !== o.id); if (ui.projekt === o.id) ui.projekt = ''; aendern(); })});
+const saeulenZeile = (t = {id: '', name: '', target: ''}) => `<div class="saeule" data-t="${t.id}"><input class="sn" value="${esc(t.name)}" aria-label="Name der Content-Säule" placeholder="Name, z. B. Kundenstimmen" maxlength="40"><input class="sz" type="number" min="0" max="100" step="1" value="${t.target}" aria-label="Zielanteil in Prozent"><span>%</span><button type="button" class="mini" data-act="sweg" aria-label="Säule entfernen">✕</button></div>`;
+const saeulenFeld = l => `<fieldset class="ganz"><legend>Content-Säulen und Zielanteil</legend><div id="sl">${l.map(saeulenZeile).join('')}</div><div class="reihe zwischen"><button type="button" class="btn text eng" data-act="sneu">+ Säule</button><span class="klein leise" id="ssumme" aria-live="polite"></span></div></fieldset>`;
+function saeulenSumme() { const e = $('#ssumme'); if (!e) return; const n = $$('#sl .sz').reduce((a, i) => a + (+i.value || 0), 0); e.textContent = n === 100 ? 'Zusammen 100 %' : `Zusammen ${nr(n)} %, ideal sind 100 %`; }
+function saeulenSichern(pid, kopie) {
+  const l = $$('#sl .saeule').map(z => ({id: !kopie && z.dataset.t || uid(), name: $('.sn', z).value.trim(), target: Math.round(+$('.sz', z).value || 0), project: pid})).filter(t => t.name), ids = new Set(l.map(t => t.id));
+  S.topics = [...S.topics.filter(t => t.project !== pid), ...l];
+  S.posts.forEach(p => { if (p.project === pid && !ids.has(p.topic)) p.topic = ''; }); if (!finde('topics', ui.saeule)) ui.saeule = '';
 }
+function fProjekt(o = {}) {
+  dialog(o.id ? 'Projekt bearbeiten' : 'Neues Projekt', `${feld('Name', 'name', o.name, 'required maxlength="80" autofocus')}${feld('Farbe', 'color', o.color || FARBEN[S.projects.length % FARBEN.length], 'type="color"')}${saeulenFeld(saeulen(o.id))}`,
+  w => { const pid = o.id || uid(); if (o.id) setze('projects', o.id, w); else S.projects.push({id: pid, ...w}); saeulenSichern(pid, !o.id); },
+  {loeschen: o.id && (async () => { if (!await frage('Projekt löschen?', 'Notizen, Aufgaben, Termine und Beiträge bleiben erhalten und stehen danach ohne Projekt da. Die Content-Säulen des Projekts werden gelöscht.', 'Löschen')) return;
+    S.posts.forEach(p => { if (p.project === o.id) p.topic = saeuleIn('', p.topic); }); S.topics = S.topics.filter(t => t.project !== o.id);
+    for (const k of ['notes', 'tasks', 'events', 'posts', 'reminders']) S[k].forEach(x => { if (x.project === o.id) x.project = ''; });
+    S.projects = S.projects.filter(p => p.id !== o.id); if (ui.projekt === o.id) ui.projekt = ui.saeule = ''; aendern(); })});
+  saeulenSumme();
+}
+function fStandard() { dialog('Vorlage für Content-Säulen', `<p class="ganz leise">Diese Säulen bekommt jedes neue Projekt zum Start. Sie gelten auch für Beiträge ohne Projekt.</p>${saeulenFeld(saeulen(''))}`, () => saeulenSichern('')); saeulenSumme(); }
 function fKanal(o = {}) {
   dialog(o.id ? 'Kanal bearbeiten' : 'Neuer Kanal', `${feld('Name', 'name', o.name, 'required maxlength="40" autofocus')}${feld('Kürzel', 'short', o.short, 'required maxlength="4"')}${feld('Farbe', 'color', o.color || '#7B7377', 'type="color"')}<label class="check" style="align-self:end"><input type="checkbox" name="hidden"${o.hidden ? ' checked' : ''}>Ausblenden</label>`,
   w => { w.hidden = !!w.hidden; setze('channels', o.id, w); if (w.hidden && ui.kanal === o.id) ui.kanal = ''; },
@@ -612,7 +650,7 @@ const V = {
       (leer ? `<div class="hinweis"><p><b>Willkommen.</b> Lege zuerst ein Projekt an oder sieh dir das Tool mit Beispieldaten an.</p><button class="btn haupt" data-act="projektneu">Projekt anlegen</button><button class="btn" data-act="demo">Beispieldaten ansehen</button></div>` : '') +
       (!leer && !S.settings.demo && tage >= 7 ? `<div class="hinweis"><p>${S.settings.lastBackup ? `Deine letzte Sicherung ist ${tage} Tage alt.` : 'Du hast noch keine Sicherung.'} Deine Daten liegen nur in diesem Browser.</p><button class="btn haupt" data-act="export">Jetzt sichern</button></div>` : '') +
       `<div class="raster">
-      <section class="karte"><div class="reihe zwischen"><h2>Termine und Fokuszeit</h2><button class="btn text eng" data-act="terminneu" data-d="${h}">+ Termin</button></div><div class="ablage">${ev.map(e => `<button class="termin ${e.kind}" style="--f:${farbe(e.project)};padding:9px 12px;font-size:.92rem" data-act="termin" data-id="${e.id}">${e.start} bis ${e.end} &nbsp;${e.kind === 'fokus' ? 'Fokus: ' : ''}${esc(e.title)}</button>`).join('') || '<p class="leer">Heute ist nichts eingetragen.</p>'}</div></section>
+      <section class="karte"><div class="reihe zwischen"><h2>Termine und Fokuszeit</h2><button class="btn text eng" data-act="terminneu" data-d="${h}">+ Termin</button></div><div class="ablage">${ev.map(e => `<button class="termin ${e.kind}" style="--f:${farbe(e.project)};padding:.5625rem .75rem;font-size:.92rem" data-act="termin" data-id="${e.id}">${e.start} bis ${e.end} &nbsp;${e.kind === 'fokus' ? 'Fokus: ' : ''}${esc(e.title)}</button>`).join('') || '<p class="leer">Heute ist nichts eingetragen.</p>'}</div></section>
       <section class="karte"><div class="reihe zwischen"><h2>Aufgaben</h2><button class="btn text eng" data-act="aufgabeneu" data-d="${h}">+ Aufgabe</button></div><ul>${au.map(aufgabeZeile).join('') || '<li class="leer">Für heute ist alles erledigt.</li>'}</ul></section>
       <section class="karte"><div class="reihe zwischen"><h2>Nächste Beiträge</h2><button class="btn text eng" data-act="postneu">+ Beitrag</button></div><ul>${be.map(p => `<li class="zeile"><i class="punkt" style="--f:${farbe(p.project)}"></i><div class="haupttext"><button class="link" data-act="post" data-id="${p.id}">${esc(p.title)}</button><div class="klein leise">${relativ(p.date)}${kurz(p) ? ', ' + esc(kurz(p)) : ''}</div></div><span class="tag">${STATUS[p.status]}</span></li>`).join('') || '<li class="leer">Noch nichts geplant.</li>'}</ul></section>
       <section class="karte"><div class="reihe zwischen"><h2>Erinnerungen</h2><button class="btn text eng" data-act="erinnerungneu">+ Erinnerung</button></div><ul>${er.map(erinnerungZeile).join('') || '<li class="leer">Keine Erinnerung für heute.</li>'}</ul></section></div>`;
@@ -620,39 +658,41 @@ const V = {
   notizen() {
     const q = ui.suche.toLowerCase(), kinder = p => S.folders.filter(f => f.parent === p).sort((a, b) => a.name.localeCompare(b.name));
     const unter = id => [id, ...kinder(id).flatMap(f => unter(f.id))], drin = ui.ordner && new Set(unter(ui.ordner));
-    const baum = (p, t) => kinder(p).map(f => `<div class="ordner${ui.ordner === f.id ? ' an' : ''}" style="margin-left:${Math.min(t, 5) * 14}px"><button data-act="ordner" data-id="${f.id}" aria-pressed="${ui.ordner === f.id}">${esc(f.name)}</button><button class="mini" data-act="ordnerbearb" data-id="${f.id}" aria-label="Ordner ${esc(f.name)} bearbeiten">⋯</button></div>${baum(f.id, t + 1)}`).join('');
+    const baum = (p, t) => kinder(p).map(f => `<div class="ordner${ui.ordner === f.id ? ' an' : ''}" style="margin-left:${Math.min(t, 5) * .875}rem"><button data-act="ordner" data-id="${f.id}" aria-pressed="${ui.ordner === f.id}">${esc(f.name)}</button><button class="mini" data-act="ordnerbearb" data-id="${f.id}" aria-label="Ordner ${esc(f.name)} bearbeiten">⋯</button></div>${baum(f.id, t + 1)}`).join('');
     const l = S.notes.filter(n => passt(n) && (!drin || drin.has(n.folder)) && (!q || (n.title + ' ' + n.body).toLowerCase().includes(q))).sort((a, b) => b.updated - a.updated), n = finde('notes', ui.notiz);
     return kopf('Notizen', `<button class="btn haupt" data-act="notizneu">+ Notiz</button>`) + `<div class="notizen">
-      <div><h2 style="margin:0 8px 8px">Ordner</h2><div class="ordner${ui.ordner ? '' : ' an'}"><button data-act="ordner" data-id="" aria-pressed="${!ui.ordner}">Alle Notizen</button></div>${baum('', 0)}<button class="btn text eng" style="margin-top:8px" data-act="ordnerneu">+ Neuer Ordner</button></div>
-      <div><input type="search" id="suche" aria-label="Notizen durchsuchen" placeholder="Notizen durchsuchen" value="${esc(ui.suche)}" style="margin-bottom:10px"><div id="nliste">${notizListe(l)}</div></div>
+      <div><h2>Ordner</h2><div class="ordner${ui.ordner ? '' : ' an'}"><button data-act="ordner" data-id="" aria-pressed="${!ui.ordner}">Alle Notizen</button></div>${baum('', 0)}<button class="btn text eng" data-act="ordnerneu">+ Neuer Ordner</button></div>
+      <div><input type="search" id="suche" aria-label="Notizen durchsuchen" placeholder="Notizen durchsuchen" value="${esc(ui.suche)}"><div id="nliste">${notizListe(l)}</div></div>
       <div class="editor">${n ? `<input class="titel" id="ntitel" aria-label="Titel der Notiz" placeholder="Titel" maxlength="300" value="${esc(n.title)}">
-        <div class="reihe"><select id="nordner" aria-label="Ordner" style="width:auto;max-width:190px">${opt([['', 'Kein Ordner'], ...S.folders.map(f => [f.id, f.name])], n.folder)}</select><select id="nprojekt" aria-label="Projekt der Notiz" style="width:auto;max-width:190px">${opt([['', 'Ohne Projekt'], ...S.projects.map(p => [p.id, p.name])], n.project)}</select></div>
+        <div class="reihe"><select id="nordner" aria-label="Ordner" style="width:auto;max-width:12rem">${opt([['', 'Kein Ordner'], ...S.folders.map(f => [f.id, f.name])], n.folder)}</select><select id="nprojekt" aria-label="Projekt der Notiz" style="width:auto;max-width:12rem">${opt([['', 'Ohne Projekt'], ...S.projects.map(p => [p.id, p.name])], n.project)}</select></div>
         <textarea id="ntext" aria-label="Text der Notiz" placeholder="Schreib los. Alles wird automatisch gespeichert.">${esc(n.body)}</textarea>
         <div class="reihe"><button class="btn eng" data-act="nzuaufgabe">Zur Aufgabe machen</button><button class="btn eng" data-act="nzupost">Zum Beitrag machen</button><button class="btn text eng" data-act="notizweg">Löschen</button></div>` : '<p class="leer">Wähle eine Notiz aus oder lege eine neue an.</p>'}</div></div>`;
   },
   aufgaben() {
     const h = heute(), a = offeneAufgaben(), g = [['Überfällig', a.filter(t => t.due && t.due < h)], ['Heute', a.filter(t => t.due === h)], ['Demnächst', a.filter(t => t.due > h)], ['Ohne Datum', a.filter(t => !t.due)]];
     const f = S.tasks.filter(t => t.done && passt(t)).sort((a, b) => b.doneAt.localeCompare(a.doneAt)).slice(0, 100), r = S.reminders.filter(r => !r.done && passt(r)).sort((a, b) => a.at.localeCompare(b.at));
-    return kopf('Aufgaben', `<button class="btn haupt" data-act="aufgabeneu">+ Aufgabe</button>`) + `<div class="planung" style="grid-template-columns:${innerWidth > 1080 ? 'minmax(0,1fr) 340px' : '1fr'}"><div>
-      <form id="schnell" class="reihe" style="flex-wrap:nowrap;margin-bottom:18px"><input name="t" aria-label="Neue Aufgabe" placeholder="Neue Aufgabe eintippen und Enter drücken" maxlength="300" required><button class="btn">Hinzufügen</button></form>
-      ${g.filter(x => x[1].length).map(([n, l]) => `<section style="margin-bottom:22px"><h2>${n}</h2><ul>${l.map(aufgabeZeile).join('')}</ul></section>`).join('') || '<p class="leer">Keine offenen Aufgaben.</p>'}
+    return kopf('Aufgaben', `<button class="btn haupt" data-act="aufgabeneu">+ Aufgabe</button>`) + `<div class="planung weit"><div class="fluss">
+      <form id="schnell" class="reihe" style="flex-wrap:nowrap"><input name="t" aria-label="Neue Aufgabe" placeholder="Neue Aufgabe eintippen und Enter drücken" maxlength="300" required><button class="btn">Hinzufügen</button></form>
+      ${g.filter(x => x[1].length).map(([n, l]) => `<section><h2>${n}</h2><ul>${l.map(aufgabeZeile).join('')}</ul></section>`).join('') || '<p class="leer">Keine offenen Aufgaben.</p>'}
       ${f.length ? `<details><summary class="leise">Erledigt (${f.length})</summary><ul>${f.map(aufgabeZeile).join('')}</ul></details>` : ''}</div>
-      <section class="karte" style="align-self:start"><div class="reihe zwischen"><h2>Erinnerungen</h2><button class="btn text eng" data-act="erinnerungneu">+ Erinnerung</button></div><ul>${r.map(erinnerungZeile).join('') || '<li class="leer">Keine offenen Erinnerungen.</li>'}</ul>
-      <p class="klein leise" style="margin-top:12px">Hier erinnert dich das Tool nur, solange es geöffnet ist. Für alles andere übergib die Einträge an deinen Kalender.</p><button class="btn eng" style="margin-top:8px" data-act="icsalle">Kalenderdatei laden</button></section></div>`;
+      <section class="karte"><div class="reihe zwischen"><h2>Erinnerungen</h2><button class="btn text eng" data-act="erinnerungneu">+ Erinnerung</button></div><ul>${r.map(erinnerungZeile).join('') || '<li class="leer">Keine offenen Erinnerungen.</li>'}</ul>
+      <p class="klein leise">Hier erinnert dich das Tool nur, solange es geöffnet ist. Für alles andere übergib die Einträge an deinen Kalender.</p><button class="btn eng" data-act="icsalle">Kalenderdatei laden</button></section></div>`;
   },
   kalender() {
     const w = ui.kal === 'woche', mo = montag(ui.tag), ti = w ? `${fmt(mo)} bis ${fmt(plusTage(mo, 6), {day: 'numeric', month: 'short', year: 'numeric'})}` : fmtMonat(ui.tag.slice(0, 7));
     return kopf('Kalender', `<button class="btn haupt" data-act="terminneu">+ Termin</button><button class="btn" data-act="fokusneu">+ Fokuszeit</button>`) +
-      `<div class="reihe" style="margin-bottom:14px"><button class="btn eng" data-act="kalgeh" data-id="-1" aria-label="Zurück">‹</button><button class="btn eng" data-act="kalgeh" data-id="0">Heute</button><button class="btn eng" data-act="kalgeh" data-id="1" aria-label="Weiter">›</button><h2 style="margin:0 auto 0 8px">${ti}</h2>${um('kalart', [['woche', 'Woche'], ['monat', 'Monat']], ui.kal, 'Ansicht')}</div>` + (w ? woche(mo) :
+      `<div class="reihe leiste"><button class="btn" data-act="kalgeh" data-id="-1" aria-label="Zurück">‹</button><button class="btn" data-act="kalgeh" data-id="0">Heute</button><button class="btn" data-act="kalgeh" data-id="1" aria-label="Weiter">›</button><h2>${ti}</h2>${um('kalart', [['woche', 'Woche'], ['monat', 'Monat']], ui.kal, 'Ansicht')}</div>` + (w ? woche(mo) :
       monatsraster(ui.tag.slice(0, 7), 'terminneu', 'Termin', d => S.events.filter(e => e.date === d && passt(e)).sort(nachZeit).map(e => terminKnopf(e)).join('') + extras(d)));
   },
   inhalt() {
-    const ps = S.posts.filter(p => passt(p) && (!ui.kanal || p.channels.includes(ui.kanal))), ohne = ps.filter(p => !p.date);
-    const oben = kopf('Inhaltsplan', `<button class="btn haupt" data-act="postneu">+ Beitrag</button>`) + `<div class="chips" role="group" aria-label="Nach Kanal filtern" style="margin-bottom:16px">${[{id: '', name: 'Alle Kanäle'}, ...S.channels.filter(c => !c.hidden)].map(c => `<button class="chip" data-act="kanal" data-id="${c.id}" aria-pressed="${ui.kanal === c.id}">${c.id ? `<i class="punkt" style="--f:${c.color}"></i>` : ''}${esc(c.name)}</button>`).join('')}<button class="btn text eng" data-act="kanalneu">+ Kanal hinzufügen</button></div>
-      <div class="reihe" style="margin-bottom:14px"><button class="btn eng" data-act="mgeh" data-id="-1" aria-label="Voriger Monat">‹</button><button class="btn eng" data-act="mgeh" data-id="0">Heute</button><button class="btn eng" data-act="mgeh" data-id="1" aria-label="Nächster Monat">›</button><h2 style="margin:0 auto 0 8px">${fmtMonat(ui.monat)}</h2>${um('planart', [['monat', 'Monat'], ['status', 'Status']], ui.plan, 'Ansicht')}</div>`;
+    const ps = S.posts.filter(p => passt(p) && (!ui.kanal || p.channels.includes(ui.kanal)) && (!ui.saeule || p.topic === ui.saeule)), ohne = ps.filter(p => !p.date);
+    const sl = ui.projekt ? saeulen(ui.projekt) : [], mon = S.posts.filter(p => p.project === ui.projekt && p.date.startsWith(ui.monat) && sl.some(t => t.id === p.topic));
+    const leisteS = !sl.length ? '' : `<div class="chips" role="group" aria-label="Nach Content-Säule filtern"><button class="chip" data-act="saeule" data-id="" aria-pressed="${!ui.saeule}">Alle Säulen</button>${sl.map(t => { const n = mon.filter(p => p.topic === t.id).length; return `<button class="chip" data-act="saeule" data-id="${t.id}" aria-pressed="${ui.saeule === t.id}">${esc(t.name)} <span class="klein">${mon.length ? Math.round(n / mon.length * 100) : 0} %, Ziel ${t.target} %</span></button>`; }).join('')}<button class="btn text eng" data-act="projekt" data-id="${ui.projekt}">Säulen bearbeiten</button></div>`;
+    const oben = kopf('Inhaltsplan', `<button class="btn haupt" data-act="postneu">+ Beitrag</button>`) + `<div class="chips" role="group" aria-label="Nach Kanal filtern">${[{id: '', name: 'Alle Kanäle'}, ...S.channels.filter(c => !c.hidden)].map(c => `<button class="chip" data-act="kanal" data-id="${c.id}" aria-pressed="${ui.kanal === c.id}">${c.id ? `<i class="punkt" style="--f:${c.color}"></i>` : ''}${esc(c.name)}</button>`).join('')}<button class="btn text eng" data-act="kanalneu">+ Kanal hinzufügen</button></div>${leisteS}
+      <div class="reihe leiste"><button class="btn" data-act="mgeh" data-id="-1" aria-label="Voriger Monat">‹</button><button class="btn" data-act="mgeh" data-id="0">Heute</button><button class="btn" data-act="mgeh" data-id="1" aria-label="Nächster Monat">›</button><h2>${fmtMonat(ui.monat)}</h2>${um('planart', [['monat', 'Monat'], ['status', 'Status']], ui.plan, 'Ansicht')}</div>`;
     if (ui.plan === 'status') { const m = ps.filter(p => p.date.startsWith(ui.monat) || (!p.date && p.status === 'idee')).sort((a, b) => (a.date || '9').localeCompare(b.date || '9') || nachZeit(a, b));
       return oben + `<div class="spalten">${Object.entries(STATUS).map(([k, n]) => { const l = m.filter(p => p.status === k); return `<section class="spalte" data-ziel="status" data-wert="${k}"><h2>${n} <span class="leise">${l.length}</span></h2>${l.map(p => (p.date ? `<span class="klein leise">${wtag(p.date)}, ${fmt(p.date)}</span>` : '') + postKnopf(p, 1)).join('')}</section>`; }).join('')}</div>`; }
-    return oben + `<div class="planung"><div>${monatsraster(ui.monat, 'postneu', 'Beitrag', d => ps.filter(p => p.date === d).sort(nachZeit).map(p => postKnopf(p)).join(''), 1)}
+    return oben + `<div class="planung"><div class="fluss">${monatsraster(ui.monat, 'postneu', 'Beitrag', d => ps.filter(p => p.date === d).sort(nachZeit).map(p => postKnopf(p)).join(''), 1)}
       <div class="legende"><span><i style="border-style:dashed"></i>Idee</span><span><i></i>Entwurf</span><span><i style="background:#D9CFD2"></i>Fertig geplant</span><span>✓ Veröffentlicht</span><span>Farbe = Projekt</span></div></div>
       <section class="karte ablage" data-ziel="date" data-wert=""><h2>Ideen ohne Datum</h2><p class="klein leise">Zieh eine Idee auf einen Tag oder öffne sie und trag ein Datum ein.</p>${ohne.map(p => postKnopf(p, 1)).join('') || '<p class="leer">Keine offenen Ideen.</p>'}</section></div>`;
   },
@@ -662,14 +702,14 @@ const notizListe = l => l.map(n => `<button class="nkarte" data-act="notiz" data
 const extras = d => S.posts.filter(p => p.date === d && passt(p)).sort(nachZeit).map(p => postKnopf(p)).join('') + S.tasks.filter(t => t.due === d && !t.done && passt(t)).map(t => `<button class="termin aufgabe" data-act="aufgabe" data-id="${t.id}">☐ ${esc(t.title)}</button>`).join('');
 function monatsraster(m, act, was, inhalt, ziel) {
   const von = montag(m + '-01'), ende = plusTage(plusMonate(m + '-01', 1), -1), n = Math.ceil((Math.round((tagVon(ende) - tagVon(von)) / 864e5) + 1) / 7) * 7;
-  return `<div class="wtag" aria-hidden="true">${WT.map(t => `<span>${t}</span>`).join('')}</div><div class="monat">${Array.from({length: n}, (_, i) => plusTage(von, i)).map(d => { const c = inhalt(d);
-    return `<div class="tag-zelle${d.startsWith(m) ? '' : ' aus'}${d === heute() ? ' heute' : ''}${c ? '' : ' leertag'}"${ziel ? ` data-ziel="date" data-wert="${d}"` : ''}><button class="tnr" data-act="${act}" data-d="${d}" aria-label="${fmtLang(d)}, ${was} hinzufügen"><span class="lang">${wtag(d)}, </span>${+d.slice(8)}<span class="lang">. ${fmt(d, {month: 'long'})}</span></button>${c}</div>`; }).join('')}</div>`;
+  return `<div><div class="wtag" aria-hidden="true">${WT.map(t => `<span>${t}</span>`).join('')}</div><div class="monat">${Array.from({length: n}, (_, i) => plusTage(von, i)).map(d => { const c = inhalt(d);
+    return `<div class="tag-zelle${d.startsWith(m) ? '' : ' aus'}${d === heute() ? ' heute' : ''}${c ? '' : ' leertag'}"${ziel ? ` data-ziel="date" data-wert="${d}"` : ''}><button class="tnr" data-act="${act}" data-d="${d}" aria-label="${fmtLang(d)}, ${was} hinzufügen"><span class="lang">${wtag(d)}, </span>${+d.slice(8)}<span class="lang">. ${fmt(d, {month: 'long'})}</span></button>${c}</div>`; }).join('')}</div></div>`;
 }
 function woche(mo) {
   const tage = Array.from({length: 7}, (_, i) => plusTage(mo, i)), ev = S.events.filter(e => tage.includes(e.date) && passt(e));
-  const a = Math.min(7, ...ev.map(e => +e.start.slice(0, 2))), z = Math.max(20, ...ev.map(e => Math.ceil(min(e.end) / 60))), H = 48, std = Array.from({length: z - a}, (_, i) => a + i);
+  const a = Math.min(7, ...ev.map(e => +e.start.slice(0, 2))), z = Math.max(20, ...ev.map(e => Math.ceil(min(e.end) / 60))), H = 3, std = Array.from({length: z - a}, (_, i) => a + i);
   const spalte = d => { const l = ev.filter(e => e.date === d).sort((x, y) => nachZeit(x, y) || y.end.localeCompare(x.end)); let gr = [], ende = '', r = '';
-    const fertig = () => { const n = Math.max(...gr.map(g => g.s)) + 1; r += gr.map(({e, s}) => terminKnopf(e, `top:${(min(e.start) / 60 - a) * H}px;height:${Math.max(20, (min(e.end) - min(e.start)) / 60 * H - 2)}px;left:calc(${s / n * 100}% + 2px);width:calc(${100 / n}% - 4px)`)).join(''); };
+    const fertig = () => { const n = Math.max(...gr.map(g => g.s)) + 1; r += gr.map(({e, s}) => terminKnopf(e, `top:${(min(e.start) / 60 - a) * H}rem;height:${Math.max(1.25, (min(e.end) - min(e.start)) / 60 * H - .125)}rem;left:calc(${s / n * 100}% + 2px);width:calc(${100 / n}% - 4px)`)).join(''); };
     for (const e of l) { if (gr.length && e.start >= ende) { fertig(); gr = []; ende = ''; } let s = 0; while (gr.some(g => g.s === s && g.e.end > e.start)) s++; gr.push({e, s}); if (e.end > ende) ende = e.end; }
     if (gr.length) fertig(); return r; };
   return `<div class="woche"><div class="wgitter"><div></div>${tage.map(d => `<div class="wkopf${d === heute() ? ' heute' : ''}"><b>${wtag(d)} ${+d.slice(8)}</b>${extras(d)}</div>`).join('')}
@@ -710,57 +750,57 @@ function insights() {
   const jePost = [...new Set(mess.filter(x => x.reach > 0).map(x => x.p))].map(p => ({p, r: quote(mess.filter(x => x.p === p))})).sort((a, b) => b.r - a.r);
   const rang = l => `<ul>${l.map(x => `<li class="zeile"><div class="haupttext"><button class="link" data-act="post" data-id="${x.p.id}">${esc(x.p.title)}</button><div class="klein leise">${fmt(x.p.date)}${x.p.format ? ', ' + esc(x.p.format) : ''}</div></div><b>${proz(x.r)}</b></li>`).join('')}</ul>`;
   const proj = [...S.projects, {id: '', name: 'Ohne Projekt', color: '#94808A'}].map(p => ({p, g: plan.filter(x => x.project === p.id), m: mess.filter(x => x.p.project === p.id)})).filter(x => x.g.length);
-  const mitThema = live.filter(p => S.topics.some(t => t.id === p.topic)), fk = S.channels.filter(c => (!ui.ikanal || c.id === ui.ikanal)).map(c => ({c, l: S.followers.filter(f => f.channel === c.id && f.date >= von).sort((a, b) => a.date.localeCompare(b.date))})).filter(x => x.l.length);
-  return kopf('Insights') + `<div class="reihe zwischen" style="margin-bottom:18px"><div class="reihe">${um('zeitraum', [['1', 'Dieser Monat'], ['3', '3 Monate'], ['12', '12 Monate'], ['alle', 'Alles']], ui.zeitraum, 'Zeitraum')}<select id="ikanal" aria-label="Kanal" style="width:auto">${opt([['', 'Alle Kanäle'], ...S.channels.map(c => [c.id, c.name])], ui.ikanal)}</select></div>
+  const mix = [...S.projects, {id: '', name: 'Ohne Projekt'}].map(p => { const s = saeulen(p.id), b = live.filter(x => x.project === p.id && s.some(t => t.id === x.topic)); return {p, n: b.length, l: s.map(t => ({...t, a: b.filter(x => x.topic === t.id).length / (b.length || 1) * 100}))}; }).filter(x => x.n), fk = S.channels.filter(c => (!ui.ikanal || c.id === ui.ikanal)).map(c => ({c, l: S.followers.filter(f => f.channel === c.id && f.date >= von).sort((a, b) => a.date.localeCompare(b.date))})).filter(x => x.l.length);
+  return kopf('Insights') + `<div class="reihe zwischen"><div class="reihe">${um('zeitraum', [['1', 'Dieser Monat'], ['3', '3 Monate'], ['12', '12 Monate'], ['alle', 'Alles']], ui.zeitraum, 'Zeitraum')}<select id="ikanal" aria-label="Kanal" style="width:auto">${opt([['', 'Alle Kanäle'], ...S.channels.map(c => [c.id, c.name])], ui.ikanal)}</select></div>
     <div class="reihe"><button class="btn" data-act="follower">Follower eintragen</button><label class="btn" style="cursor:pointer">CSV importieren<input type="file" id="csv" class="sr" accept=".csv,.tsv,.txt,text/csv"></label></div></div>
   <div class="raster drei">
-    <div class="karte"><p class="leise klein">Reichweite</p><p class="zahl">${nr(summe(mess, 'reach'))}</p></div><div class="karte"><p class="leise klein">Interaktionsrate</p><p class="zahl">${q === null ? 'Offen' : proz(q)}</p></div><div class="karte"><p class="leise klein">Veröffentlicht vom Plan</p><p class="zahl">${live.length} von ${plan.length}</p></div>
-    <section class="karte vorschlag breit"><h2 style="margin-bottom:4px">Vorschlag: ${esc(v.t)}</h2><p class="leise">${esc(v.g)}</p>${v.format ? `<button class="btn eng" style="margin-top:10px" data-act="vorschlag">Zwei Ideen dazu anlegen</button>` : ''}</section></div>
-  ${fehlt.length ? `<section class="karte" style="margin-top:18px"><h2>Zahlen fehlen noch</h2><div class="chips">${fehlt.slice(0, 8).map(p => `<button class="chip" data-act="post" data-id="${p.id}" data-zahlen="1">${esc(p.title.slice(0, 40))}, ${fmt(p.date)}</button>`).join('')}${fehlt.length > 8 ? `<span class="leise">und ${fehlt.length - 8} weitere</span>` : ''}</div></section>` : ''}
-  <div class="raster" style="margin-top:18px">
+    <div class="karte kpi"><p class="leise klein">Reichweite</p><p class="zahl">${nr(summe(mess, 'reach'))}</p></div><div class="karte kpi"><p class="leise klein">Interaktionsrate</p><p class="zahl">${q === null ? 'Offen' : proz(q)}</p></div><div class="karte kpi"><p class="leise klein">Veröffentlicht vom Plan</p><p class="zahl">${live.length} von ${plan.length}</p></div>
+    <section class="karte vorschlag breit"><h2>Vorschlag: ${esc(v.t)}</h2><p class="leise">${esc(v.g)}</p>${v.format ? `<button class="btn eng" data-act="vorschlag">Zwei Ideen dazu anlegen</button>` : ''}</section></div>
+  ${fehlt.length ? `<section class="karte"><h2>Zahlen fehlen noch</h2><div class="chips">${fehlt.slice(0, 8).map(p => `<button class="chip" data-act="post" data-id="${p.id}" data-zahlen="1">${esc(p.title.slice(0, 40))}, ${fmt(p.date)}</button>`).join('')}${fehlt.length > 8 ? `<span class="leise">und ${fehlt.length - 8} weitere</span>` : ''}</div></section>` : ''}
+  <div class="raster auswertung">
     <section class="karte"><h2>Welches Format kommt an?</h2>${balken(gruppen(mess, x => x.p.format))}</section>
-    <section class="karte"><h2>Welches Thema kommt an?</h2>${balken(gruppen(mess, x => S.topics.find(t => t.id === x.p.topic)?.name))}</section>
+    <section class="karte"><h2>Welche Content-Säule kommt an?</h2>${balken(gruppen(mess, x => finde('topics', x.p.topic)?.name))}</section>
     <section class="karte"><h2>Welcher Wochentag läuft gut?</h2>${balken(gruppen(mess, x => tagName(x.p.date), TAGE))}</section>
     <section class="karte"><h2>Welche Tageszeit läuft gut?</h2>${balken(gruppen(mess, x => tageszeit(x.p.time), ['Morgens', 'Mittags', 'Nachmittags', 'Abends', 'Nachts']))}</section>
     <section class="karte"><h2>Plan und Ergebnis je Projekt</h2>${proj.length ? `<div class="scroll"><table><thead><tr><th scope="col">Projekt</th><th scope="col">Veröffentlicht</th><th scope="col">Klicks</th><th scope="col">Anfragen</th></tr></thead><tbody>${proj.map(x => `<tr><td><i class="punkt" style="--f:${x.p.color}"></i> ${esc(x.p.name)}</td><td>${x.g.filter(p => p.status === 'live').length} von ${x.g.length}</td><td>${nr(summe(x.m, 'clicks'))}</td><td>${nr(summe(x.m, 'leads'))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="leer">Noch keine Beiträge in diesem Zeitraum.</p>'}</section>
-    <section class="karte"><h2>Stimmt der Themenmix?</h2>${mitThema.length ? S.topics.map(t => { const a = mitThema.filter(p => p.topic === t.id).length / mitThema.length * 100; return `<div class="balken"><span>${esc(t.name)}</span><span class="bahn"><i class="top" style="width:${a}%"></i><u style="left:${t.target}%"></u></span><span>${Math.round(a)} % <span class="leise klein">Ziel ${t.target} %</span></span></div>`; }).join('') + '<p class="klein leise">Der Strich zeigt dein Ziel aus den Einstellungen.</p>' : '<p class="leer">Gib Beiträgen einen Themenbereich, um den Mix zu sehen.</p>'}</section>
+    <section class="karte"><h2>Stimmt der Säulenmix?</h2>${mix.length ? mix.map(({p, l, n}) => `<div class="stapel" style="gap:.25rem">${ui.projekt ? '' : `<h3>${esc(p.name)}</h3>`}${l.map(t => `<div class="balken"><span>${esc(t.name)}</span><span class="bahn"><i class="top" style="width:${t.a}%"></i><u style="left:min(${t.target}%,calc(100% - 2px))"></u></span><span>${Math.round(t.a)} % <span class="leise klein">Ziel ${t.target} %</span></span></div>`).join('')}</div>`).join('') + '<p class="klein leise unten">Der Strich zeigt dein Ziel aus dem Projekt.</p>' : '<p class="leer">Gib veröffentlichten Beiträgen eine Content-Säule, um den Mix zu sehen.</p>'}</section>
     <section class="karte breit"><h2>Wachsen die Kanäle?</h2><div class="raster drei">${fk.map(({c, l}) => { const d = l.at(-1).count - l[0].count; return `<div><h3>${esc(c.name)}</h3><p class="zahl">${nr(l.at(-1).count)}</p><p class="klein leise">${l.length > 1 ? `${d >= 0 ? '+' : ''}${nr(d)} seit ${fmt(l[0].date)}` : `Stand ${fmt(l[0].date)}`}</p>${linie(l, c.name)}</div>`; }).join('') || '<p class="leer breit">Trag einmal pro Woche deine Followerzahlen ein, dann siehst du hier den Verlauf.</p>'}</div></section>
-    ${jePost.length > 1 ? `<section class="karte"><h2>Stärkste Beiträge</h2>${rang(jePost.slice(0, 3))}</section><section class="karte"><h2>Schwächste Beiträge</h2>${rang(jePost.slice(3).slice(-3).reverse()) /* nie dieselben wie oben */}${jePost.length < 4 ? '<p class="leer">Erscheint ab vier Beiträgen mit Zahlen.</p>' : ''}</section>` : ''}
-  </div><p class="klein leise" style="margin-top:16px">Interaktionsrate = Likes, Kommentare, Geteilt und Gespeichert geteilt durch Reichweite. Unter ${GENUG} Beiträgen je Gruppe gibt es keine Empfehlung.</p>`;
+    </div>${jePost.length > 1 ? `<div class="raster"><section class="karte"><h2>Stärkste Beiträge</h2>${rang(jePost.slice(0, 3))}</section><section class="karte"><h2>Schwächste Beiträge</h2>${rang(jePost.slice(3).slice(-3).reverse()) /* nie dieselben wie oben */}${jePost.length < 4 ? '<p class="leer">Erscheint ab vier Beiträgen mit Zahlen.</p>' : ''}</section></div>` : ''}
+  <p class="klein leise">Interaktionsrate = Likes, Kommentare, Geteilt und Gespeichert geteilt durch Reichweite. Unter ${GENUG} Beiträgen je Gruppe gibt es keine Empfehlung.</p>`;
 }
 function linie(l, name) {
   if (l.length < 2) return ''; const t = l.map(f => +tagVon(f.date)), c = l.map(f => f.count), a = Math.min(...c), s = Math.max(...c) - a || 1;
   const P = l.map((f, i) => [4 + (t[i] - t[0]) / (t.at(-1) - t[0]) * 232, 46 - (f.count - a) / s * 38]);
-  return `<svg viewBox="0 0 240 52" width="100%" style="max-width:260px;margin-top:6px" role="img" aria-label="Verlauf ${esc(name)}: von ${nr(c[0])} auf ${nr(c.at(-1))}"><polyline points="${P.map(p => p.map(n => n.toFixed(1)).join()).join(' ')}" fill="none" stroke="#7A1F33" stroke-width="2" stroke-linejoin="round"/><circle cx="${P.at(-1)[0]}" cy="${P.at(-1)[1]}" r="3.5" fill="#7A1F33"/></svg>`;
+  return `<svg viewBox="0 0 240 52" width="100%" style="max-width:22rem" role="img" aria-label="Verlauf ${esc(name)}: von ${nr(c[0])} auf ${nr(c.at(-1))}"><polyline points="${P.map(p => p.map(n => n.toFixed(1)).join()).join(' ')}" fill="none" stroke="#7A1F33" stroke-width="2" stroke-linejoin="round"/><circle cx="${P.at(-1)[0]}" cy="${P.at(-1)[1]}" r="3.5" fill="#7A1F33"/></svg>`;
 }
 
 /* ---------- Werkzeuge ---------- */
 function werkzeuge() {
   const w = ui.werkzeug; let c;
   if (w === 'ideen') { const l = S.posts.filter(p => p.status === 'idee' && !p.date && passt(p)).reverse();
-    c = `<form id="idee" class="reihe" style="flex-wrap:nowrap;margin-bottom:16px"><input name="t" aria-label="Neue Idee" placeholder="Idee eintippen und Enter drücken" maxlength="300" required><button class="btn haupt">Ablegen</button></form>
+    c = `<form id="idee" class="reihe" style="flex-wrap:nowrap"><input name="t" aria-label="Neue Idee" placeholder="Idee eintippen und Enter drücken" maxlength="300" required><button class="btn haupt">Ablegen</button></form>
     <ul>${l.map(p => `<li class="zeile"><i class="punkt" style="--f:${farbe(p.project)}"></i><div class="haupttext"><button class="link" data-act="post" data-id="${p.id}">${esc(p.title)}</button>${p.text ? `<div class="klein leise">${esc(p.text.slice(0, 120))}</div>` : ''}</div>${kurz(p) ? `<span class="tag">${esc(kurz(p))}</span>` : ''}<button class="btn eng" data-act="einplanen" data-id="${p.id}" aria-label="${esc(p.title)} einplanen">Einplanen</button></li>`).join('') || '<li class="leer">Noch keine Ideen. Sie erscheinen auch neben dem Monatsplan.</li>'}</ul>`; }
   else if (w === 'wieder') { const bis = plusTage(heute(), -ui.alter), m = messwerte();
     const l = S.posts.filter(p => p.status === 'live' && p.date && p.date <= bis && passt(p)).map(p => ({p, r: quote(m.filter(x => x.p === p)), n: S.posts.filter(x => x.source === p.id).length})).sort((a, b) => (b.r ?? -1) - (a.r ?? -1));
-    c = `<div class="reihe" style="margin-bottom:14px"><label class="reihe">Älter als <select id="alter" style="width:auto">${opt([[30, '30 Tage'], [60, '60 Tage'], [90, '90 Tage'], [180, '180 Tage']], ui.alter)}</select></label><span class="leise">Die stärksten Beiträge stehen oben.</span></div>
+    c = `<div class="reihe"><label class="reihe">Älter als <select id="alter" style="width:auto">${opt([[30, '30 Tage'], [60, '60 Tage'], [90, '90 Tage'], [180, '180 Tage']], ui.alter)}</select></label><span class="leise">Die stärksten Beiträge stehen oben.</span></div>
     <ul>${l.map(({p, r, n}) => `<li class="zeile"><i class="punkt" style="--f:${farbe(p.project)}"></i><div class="haupttext"><button class="link" data-act="post" data-id="${p.id}">${esc(p.title)}</button><div class="klein leise">${[fmt(p.date, {day: 'numeric', month: 'short', year: 'numeric'}), p.format, kurz(p), n ? `${n}-mal neu aufgelegt` : ''].filter(Boolean).map(esc).join(', ')}</div></div><b>${r === null ? '<span class="leise klein">ohne Zahlen</span>' : proz(r)}</b><button class="btn eng" data-act="neuauflegen" data-id="${p.id}" aria-label="${esc(p.title)} neu auflegen">Neu auflegen</button></li>`).join('') || '<li class="leer">Noch kein veröffentlichter Beitrag ist alt genug.</li>'}</ul>`; }
   else { const l = [...S.rivals].reverse();
-    c = `<div class="reihe" style="margin-bottom:14px"><button class="btn haupt" data-act="rivalneu">+ Notiz</button></div><div class="raster">${l.map(r => `<article class="karte"><div class="reihe zwischen"><h2><button class="link" data-act="rival" data-id="${r.id}">${esc(r.name)}</button></h2><span class="tag${r.verdict === 'gut' ? ' rot' : ''}">${URTEIL[r.verdict]}</span></div><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.note)}</p><div class="reihe klein" style="margin-top:12px"><span class="leise">${[kanal(r.channel)?.name, fmt(r.date)].filter(Boolean).map(esc).join(', ')}</span>${url(r.url) ? `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--rot)">Ansehen<span class="sr">: ${esc(r.name)}</span></a>` : ''}<button class="btn eng" data-act="rividee" data-id="${r.id}" aria-label="Idee aus ${esc(r.name)} machen">Idee daraus machen</button></div></article>`).join('') || '<p class="leer breit">Sammle hier Profile und Beiträge anderer, die dir auffallen.</p>'}</div>`; }
-  return kopf('Werkzeuge') + `<div style="margin-bottom:20px">${um('werkzeug', [['ideen', 'Ideenspeicher'], ['wieder', 'Wiederverwerten'], ['rivalen', 'Wettbewerber']], w, 'Werkzeug')}</div>${c}`;
+    c = `<div class="reihe"><button class="btn haupt" data-act="rivalneu">+ Notiz</button></div><div class="raster">${l.map(r => `<article class="karte"><div class="reihe zwischen"><h2><button class="link" data-act="rival" data-id="${r.id}">${esc(r.name)}</button></h2><span class="tag${r.verdict === 'gut' ? ' rot' : ''}">${URTEIL[r.verdict]}</span></div><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.note)}</p><div class="reihe klein"><span class="leise">${[kanal(r.channel)?.name, fmt(r.date)].filter(Boolean).map(esc).join(', ')}</span>${url(r.url) ? `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--rot)">Ansehen<span class="sr">: ${esc(r.name)}</span></a>` : ''}<button class="btn eng" data-act="rividee" data-id="${r.id}" aria-label="Idee aus ${esc(r.name)} machen">Idee daraus machen</button></div></article>`).join('') || '<p class="leer breit">Sammle hier Profile und Beiträge anderer, die dir auffallen.</p>'}</div>`; }
+  return kopf('Werkzeuge') + `<div>${um('werkzeug', [['ideen', 'Ideenspeicher'], ['wieder', 'Wiederverwerten'], ['rivalen', 'Wettbewerber']], w, 'Werkzeug')}</div>${c}`;
 }
 /* ---------- Einstellungen ---------- */
 function einstellungen() {
   const z = (o, act, mehr = '') => `<li class="zeile"><i class="punkt" style="--f:${o.color}"></i><div class="haupttext"><button class="link" data-act="${act}" data-id="${o.id}">${esc(o.name)}</button></div>${mehr}</li>`, n = 'Notification' in window ? Notification.permission : 'fehlt';
-  return kopf('Einstellungen') + `<div class="raster">
-    <section class="karte"><h2>Sicherung und Umzug</h2><p>Alles liegt nur in diesem Browser. Für ein neues Gerät lädst du hier eine Datei herunter und liest sie dort wieder ein.</p><p class="klein leise" style="margin:8px 0 12px">Letzte Sicherung: ${S.settings.lastBackup ? relativ(S.settings.lastBackup) : 'noch keine'}</p>
-      <div class="reihe"><button class="btn haupt" data-act="export">Sicherung herunterladen</button><label class="btn" style="cursor:pointer">Sicherung einlesen<input type="file" id="import" class="sr" accept=".json,application/json"></label></div></section>
-    <section class="karte"><h2>Erinnerungen</h2><p>${{granted: 'Mitteilungen sind an. Sie kommen, solange das Tool geöffnet ist.', denied: 'Mitteilungen sind im Browser gesperrt. Du kannst sie dort in den Website-Einstellungen erlauben.', default: 'Erlaube Mitteilungen, damit du Erinnerungen auch in anderen Tabs siehst.', fehlt: 'Dieser Browser zeigt keine Mitteilungen. Erinnerungen erscheinen direkt im Tool.'}[n]}</p>
-      <div class="reihe" style="margin-top:12px">${n === 'default' ? '<button class="btn haupt" data-act="erlauben">Mitteilungen erlauben</button>' : ''}<button class="btn" data-act="icsalle">Alles als Kalenderdatei</button></div><p class="klein leise" style="margin-top:8px">Mit der Kalenderdatei erinnert dich dein Handy- oder Computerkalender auch bei geschlossenem Tool. Nach Änderungen lädst du sie neu.</p></section>
-    <section class="karte"><div class="reihe zwischen"><h2>Projekte</h2><button class="btn text eng" data-act="projektneu">+ Projekt</button></div><ul>${S.projects.map(p => z(p, 'projekt')).join('') || '<li class="leer">Noch keine Projekte.</li>'}</ul></section>
-    <section class="karte"><div class="reihe zwischen"><h2>Kanäle</h2><button class="btn text eng" data-act="kanalneu">+ Kanal</button></div><ul>${S.channels.map(c => z(c, 'kanalbearb', `<span class="tag">${esc(c.short)}</span>${c.hidden ? '<span class="leise klein">ausgeblendet</span>' : ''}`)).join('')}</ul></section>
-    <section class="karte"><h2>Themenbereiche und Ziel</h2><form id="themen">${S.topics.map(t => `<div class="check" data-t="${t.id}"><input name="n" value="${esc(t.name)}" aria-label="Themenbereich" maxlength="40"><input name="z" type="number" min="0" max="100" value="${t.target}" aria-label="Ziel in Prozent für ${esc(t.name)}" style="width:84px"><span>%</span></div>`).join('')}<div class="check" data-t=""><input name="n" aria-label="Neuer Themenbereich" placeholder="Neuer Bereich" maxlength="40"><input name="z" type="number" min="0" max="100" aria-label="Ziel in Prozent für den neuen Bereich" style="width:84px"><span>%</span></div><button class="btn eng">Übernehmen</button><p class="klein leise" style="margin-top:6px">Ein leerer Name entfernt den Bereich.</p></form></section>
-    <section class="karte"><h2>Formate</h2><form id="formate"><textarea name="f" rows="7" aria-label="Formate, eines pro Zeile">${esc(S.formats.join('\n'))}</textarea><div class="reihe" style="margin-top:8px"><button class="btn eng">Übernehmen</button><span class="klein leise">Ein Format pro Zeile</span></div></form></section>
-    <section class="karte breit"><h2>Alles löschen</h2><p style="margin-bottom:10px">Entfernt alle Inhalte aus diesem Browser. Lade vorher eine Sicherung herunter.</p><button class="btn" data-act="leeren">Alle Daten löschen</button></section></div>`;
+  const sz = pid => `<div class="saeulen">${saeulen(pid).map(t => `<span class="tag">${esc(t.name)} ${t.target} %</span>`).join('') || '<span class="leise klein">Noch keine Content-Säulen</span>'}</div>`;
+  return kopf('Einstellungen') + `<div class="raster einst">
+    <section class="karte"><h2>Sicherung und Umzug</h2><p>Alles liegt nur in diesem Browser. Für ein neues Gerät lädst du hier eine Datei herunter und liest sie dort wieder ein.</p><p class="klein leise">Letzte Sicherung: ${S.settings.lastBackup ? relativ(S.settings.lastBackup) : 'noch keine'}</p>
+      <div class="reihe unten"><button class="btn haupt" data-act="export">Sicherung herunterladen</button><label class="btn" style="cursor:pointer">Sicherung einlesen<input type="file" id="import" class="sr" accept=".json,application/json"></label></div></section>
+    <section class="karte"><h2>Erinnerungen</h2><p>${{granted: 'Mitteilungen sind an. Sie kommen, solange das Tool geöffnet ist.', denied: 'Mitteilungen sind im Browser gesperrt. Du kannst sie dort in den Website-Einstellungen erlauben.', default: 'Erlaube Mitteilungen, damit du Erinnerungen auch in anderen Tabs siehst.', fehlt: 'Dieser Browser zeigt keine Mitteilungen. Erinnerungen erscheinen direkt im Tool.'}[n]}</p><p class="klein leise">Mit der Kalenderdatei erinnert dich dein Handy- oder Computerkalender auch bei geschlossenem Tool. Nach Änderungen lädst du sie neu.</p>
+      <div class="reihe unten">${n === 'default' ? '<button class="btn haupt" data-act="erlauben">Mitteilungen erlauben</button>' : ''}<button class="btn" data-act="icsalle">Alles als Kalenderdatei</button></div></section>
+    <section class="karte"><div class="reihe zwischen"><h2>Projekte und Content-Säulen</h2><button class="btn text eng" data-act="projektneu">+ Projekt</button></div><ul>${S.projects.map(p => `<li class="zeile"><div class="haupttext"><i class="punkt" style="--f:${p.color}"></i> <button class="link" data-act="projekt" data-id="${p.id}">${esc(p.name)}</button>${sz(p.id)}</div><button class="btn eng" data-act="projekt" data-id="${p.id}" aria-label="${esc(p.name)} bearbeiten">Bearbeiten</button></li>`).join('')}<li class="zeile"><div class="haupttext"><i class="punkt"></i> <button class="link" data-act="standard">Vorlage für neue Projekte</button>${sz('')}</div><button class="btn eng" data-act="standard" aria-label="Vorlage bearbeiten">Bearbeiten</button></li></ul></section>
+    <section class="karte"><div class="reihe zwischen"><h2>Kanäle</h2><button class="btn text eng" data-act="kanalneu">+ Kanal</button></div><ul>${S.channels.map(c => z(c, 'kanalbearb', `${c.hidden ? '<span class="leise klein">ausgeblendet</span>' : ''}<span class="tag">${esc(c.short)}</span>`)).join('')}</ul></section>
+    <section class="karte"><h2>Formate</h2><form id="formate" class="stapel ganz-hoch"><textarea name="f" rows="7" class="ganz-hoch" aria-label="Formate, eines pro Zeile">${esc(S.formats.join('\n'))}</textarea><div class="reihe"><button class="btn">Übernehmen</button><span class="klein leise">Ein Format pro Zeile</span></div></form></section>
+    <section class="karte"><h2>Alles löschen</h2><p>Entfernt alle Inhalte aus diesem Browser. Lade vorher eine Sicherung herunter.</p><div class="reihe unten"><button class="btn" data-act="leeren">Alle Daten löschen</button></div></section></div>`;
 }
 
 /* ========== Navigation ========== */
@@ -782,13 +822,14 @@ function zeigen() {
 addEventListener('hashchange', () => { zeigen(); scrollTo(0, 0); $('#inhalt').focus({preventScroll: true}); });
 
 /* ========== Aktionen ========== */
-const neuePost = (o = {}) => fPost(leererPost({channels: ui.kanal ? [ui.kanal] : [], ...o}), true);
+const neuePost = (o = {}) => fPost(leererPost({channels: ui.kanal ? [ui.kanal] : [], topic: ort() === 'inhalt' ? ui.saeule : '', ...o}), true);
 const idee = o => { S.posts.push(leererPost(o)); aendern(); };
 const A = {
   skip: () => $('#inhalt').focus(),
   dlgzu: () => schmutzig && $('#verwerfen').hidden ? warnen() : dlg.close(), verwerfen: () => dlg.close(), dlgweg: () => { const f = dlgWeg; dlg.close(); f(); },
   cneu: () => { $('#cl').insertAdjacentHTML('beforeend', checkZeile()); $$('#cl .ct').at(-1).focus(); schmutzig = true; }, cweg: b => { b.parentElement.remove(); schmutzig = true; },
-  projektneu: () => fProjekt(), projekt: b => fProjekt(projekt(b.dataset.id)), kanalneu: () => fKanal(), kanalbearb: b => fKanal(kanal(b.dataset.id)),
+  projektneu: () => fProjekt(), projekt: b => fProjekt(projekt(b.dataset.id)), standard: () => fStandard(), saeule: b => { ui.saeule = b.dataset.id; zeigen(); },
+  sneu: () => { $('#sl').insertAdjacentHTML('beforeend', saeulenZeile()); $$('#sl .sn').at(-1).focus(); schmutzig = true; }, sweg: b => { b.parentElement.remove(); schmutzig = true; saeulenSumme(); }, kanalneu: () => fKanal(), kanalbearb: b => fKanal(kanal(b.dataset.id)),
   terminneu: b => fTermin({date: b.dataset.d || (ort() === 'kalender' ? ui.tag : heute()), ...(b.dataset.h ? {start: p2(b.dataset.h) + ':00', end: +b.dataset.h === 23 ? '23:59' : p2(+b.dataset.h + 1) + ':00'} : {})}),
   fokusneu: () => fTermin({kind: 'fokus', title: 'Konzentriert arbeiten', date: ui.tag, end: '11:00'}), termin: b => fTermin(finde('events', b.dataset.id)),
   aufgabeneu: b => fAufgabe({due: b.dataset.d || ''}), aufgabe: b => fAufgabe(finde('tasks', b.dataset.id)), haken: b => abhaken(b.dataset.id),
@@ -810,7 +851,7 @@ const A = {
   erlauben: async () => { await Notification.requestPermission(); zeigen(); },
   demo: () => { S = beispiele(); aendern(); },
   leeren: async () => { const demo = S.settings.demo; if (!demo && !await frage('Wirklich alles löschen?', 'Alle Notizen, Aufgaben, Termine, Beiträge und Zahlen verschwinden aus diesem Browser.', 'Alles löschen')) return;
-    const alt = S; S = neu(); ui.projekt = ui.notiz = ui.ordner = ui.kanal = ui.ikanal = ''; aendern(); if (!demo) melde('Alles gelöscht.', ['Rückgängig', () => { S = alt; aendern(); }], 20000); }
+    const alt = S; S = neu(); ui.projekt = ui.notiz = ui.ordner = ui.kanal = ui.ikanal = ui.saeule = ''; aendern(); if (!demo) melde('Alles gelöscht.', ['Rückgängig', () => { S = alt; aendern(); }], 20000); }
 };
 function fOrdner(o) {
   const sub = id => [id, ...S.folders.filter(f => f.parent === id).flatMap(f => sub(f.id))], nicht = o.id ? sub(o.id) : [];
@@ -825,18 +866,18 @@ document.addEventListener('submit', e => {
   const f = e.target; if (dlg.contains(f) || f.method === 'dialog') return; e.preventDefault();
   if (f.id === 'schnell' || f.id === 'idee') { const t = f.t.value.trim(); if (!t) return; f.reset();
     if (f.id === 'idee') idee({title: t}); else { S.tasks.push({id: uid(), title: t, due: '', prio: false, project: ui.projekt, repeat: '', remindAt: '', done: false, doneAt: '', note: ''}); aendern(); } $(`#${f.id} input`).focus(); }
-  if (f.id === 'themen') { S.topics = $$('[data-t]', f).map(z => ({id: z.dataset.t || uid(), name: $('[name=n]', z).value.trim(), target: +$('[name=z]', z).value || 0})).filter(t => t.name); aendern(); melde('Themenbereiche gespeichert.'); }
   if (f.id === 'formate') { S.formats = [...new Set(f.f.value.split('\n').map(x => x.trim().slice(0, 40)).filter(Boolean))]; aendern(); melde('Formate gespeichert.'); }
 });
 document.addEventListener('change', e => {
   const t = e.target, v = t.value, n = finde('notes', ui.notiz);
-  if (t.id === 'pfilter') { ui.projekt = v; zeigen(); } if (t.id === 'ikanal') { ui.ikanal = v; zeigen(); } if (t.id === 'alter') { ui.alter = v; zeigen(); }
+  if (t.id === 'pfilter') { ui.projekt = v; ui.saeule = ''; zeigen(); } if (t.id === 'ikanal') { ui.ikanal = v; zeigen(); } if (t.id === 'alter') { ui.alter = v; zeigen(); }
   if (t.id === 'nordner') { n.folder = v; aendern(); } if (t.id === 'nprojekt') { n.project = v; aendern(); }
   if (t.id === 'import' && t.files[0]) { importieren(t.files[0]); t.value = ''; } if (t.id === 'csv' && t.files[0]) { csvOeffnen(t.files[0]); t.value = ''; }
 });
 let tippt;
 document.addEventListener('input', e => {
   const t = e.target;
+  if (t.classList.contains('sz')) saeulenSumme();
   if (t.id === 'suche') { ui.suche = t.value; zeigen(); }
   if (t.id === 'ntitel' || t.id === 'ntext') { const n = finde('notes', ui.notiz); if (!n) return; n[t.id === 'ntitel' ? 'title' : 'body'] = t.value; n.updated = Date.now();
     const b = $(`.nkarte[data-id="${n.id}"] b`); if (b) b.textContent = n.title || 'Ohne Titel'; clearTimeout(tippt); tippt = setTimeout(() => { tippt = 0; sichern(); }, 250); }
@@ -860,16 +901,17 @@ function tagPruefen() { if (heute() !== letzterTag) { if (ui.tag === letzterTag)
 function beispiele() {
   const s = neu(), h = heute(), t = n => plusTage(h, n); s.settings.demo = true;
   s.projects = [['a', 'Café Morgenrot', '#7A1F33'], ['b', 'Studio Nord', '#C4798A'], ['c', 'Eigene Marke', '#4F6272']].map(([id, name, color]) => ({id, name, color}));
+  s.topics.push(...[['a', 'Kaffeewissen', 40], ['a', 'Hinter den Kulissen', 35], ['a', 'Angebote', 25], ['b', 'Gestaltungstipps', 50], ['b', 'Projekte', 30], ['b', 'Team', 20], ['c', 'Marketingwissen', 60], ['c', 'Persönliches', 40]].map(([project, name, target], i) => ({id: 's' + i, name, target, project})));
   s.folders = [{id: 'f1', name: 'Kampagnen', parent: ''}, {id: 'f2', name: 'Frühjahr', parent: 'f1'}, {id: 'f3', name: 'Kunden', parent: ''}];
   s.notes = [['n1', 'Botschaft Frühjahr', 'Kernaussage: Frischer Kaffee, kurze Wege.\n\nBelege\n- Eigene Röstung\n- Regionale Milch\n\nAufruf: Tisch reservieren', 'f2', 'a'], ['n2', 'Fragen ans Team', 'Wer fotografiert?\nWann ist das neue Logo fertig?', 'f3', 'b']].map(([id, title, body, folder, project], i) => ({id, title, body, folder, project, updated: Date.now() - i * 9e7}));
   s.tasks = [['Fotos für Reel auswählen', h, true, 'a'], ['Blogartikel Korrektur lesen', h, false, 'c'], ['Angebot verschicken', t(2), false, 'b'], ['Redaktionstermin vorbereiten', '', false, 'c']].map(([title, due, prio, project], i) => ({id: 't' + i, title, due, prio, project, repeat: '', remindAt: '', done: false, doneAt: '', note: ''}));
   s.events = [['Texte für die Woche', 'fokus', h, '09:00', '11:00', 'a'], ['Kundengespräch', 'termin', h, '14:00', '15:00', 'b'], ['Redaktionsrunde', 'termin', t(1), '10:00', '11:00', 'c'], ['Videoschnitt', 'fokus', t(2), '13:00', '16:00', 'a']].map(([title, kind, date, start, end, project], i) => ({id: 'e' + i, title, kind, date, start, end, project, task: '', remind: '', note: ''}));
   s.reminders = [{id: 'r1', title: 'Zahlen eintragen', at: `${t(1)}T17:00`, done: false, project: ''}];
   const P = o => s.posts.push({...leererPost(), checklist: [], project: 'a', ...o});
-  const fo = ['Reel', 'Karussell', 'Bild'], th = ['wissen', 'einblicke', 'verkauf', 'wissen'], ti = ['Ein Morgen in der Rösterei', 'Fünf Tipps für besseren Kaffee', 'Neue Karte', 'Hinter den Kulissen', 'Team stellt sich vor', 'Rezept der Woche'], uh = ['08:30', '12:00', '18:30'];
+  const fo = ['Reel', 'Karussell', 'Bild'], th = [['s0', 's1', 's0', 's2'], ['s3', 's4', 's3', 's5'], ['s6', 's7', 's6', 's6']], ti = ['Ein Morgen in der Rösterei', 'Fünf Tipps für besseren Kaffee', 'Neue Karte', 'Hinter den Kulissen', 'Team stellt sich vor', 'Rezept der Woche'], uh = ['08:30', '12:00', '18:30'];
   for (let i = 0; i < 24; i++) { const r = 700 + (i * 137) % 900, q = [.062, .046, .022][i % 3] * (1 + (i % 5) / 20), ig = i % 4 !== 3;
-    P({id: 'p' + i, title: ti[i % 6], format: fo[i % 3], topic: th[i % 4], date: t(-2 - i * 3), time: uh[i % 3], status: 'live', project: 'abc'[i % 3], channels: ig ? ['ig'] : ['li'], metrics: {[ig ? 'ig' : 'li']: {reach: r, likes: Math.round(r * q * .7), comments: Math.round(r * q * .1), shares: Math.round(r * q * .08), saves: Math.round(r * q * .12), clicks: i % 7 * 4, leads: i % 9 === 0 ? 2 : 0}}}); }
-  [['Frühstück in 30 Sekunden', 'Reel', 1, 'geplant', 'a', ['ig', 'tt']], ['Was gute Gestaltung spart', 'Textbeitrag', 3, 'geplant', 'b', ['li']], ['Drei Fehler im Contentplan', 'Karussell', 4, 'entwurf', 'c', ['ig', 'li']], ['Fallstudie Relaunch', 'Blogartikel', 7, 'entwurf', 'b', ['web', 'li']], ['Umfrage Lieblingssorte', 'Story', 9, 'idee', 'a', ['ig']]].forEach(([title, format, n, status, project, channels], i) => P({id: 'q' + i, title, format, date: t(n), time: '09:00', status, project, channels}));
+    P({id: 'p' + i, title: ti[i % 6], format: fo[i % 3], topic: th[i % 3][i % 4], date: t(-2 - i * 3), time: uh[i % 3], status: 'live', project: 'abc'[i % 3], channels: ig ? ['ig'] : ['li'], metrics: {[ig ? 'ig' : 'li']: {reach: r, likes: Math.round(r * q * .7), comments: Math.round(r * q * .1), shares: Math.round(r * q * .08), saves: Math.round(r * q * .12), clicks: i % 7 * 4, leads: i % 9 === 0 ? 2 : 0}}}); }
+  [['Frühstück in 30 Sekunden', 'Reel', 1, 'geplant', 'a', ['ig', 'tt']], ['Was gute Gestaltung spart', 'Textbeitrag', 3, 'geplant', 'b', ['li']], ['Drei Fehler im Contentplan', 'Karussell', 4, 'entwurf', 'c', ['ig', 'li']], ['Fallstudie Relaunch', 'Blogartikel', 7, 'entwurf', 'b', ['web', 'li']], ['Umfrage Lieblingssorte', 'Story', 9, 'idee', 'a', ['ig']]].forEach(([title, format, n, status, project, channels], i) => P({id: 'q' + i, title, format, date: t(n), time: '09:00', status, project, channels, topic: {a: 's' + i % 2, b: 's' + (3 + i % 2), c: 's6'}[project]}));
   P({id: 'i1', title: 'Kundenstimmen als Serie', channels: ['ig', 'li']}); P({id: 'i2', title: 'Blick in die Werkstatt', project: 'c', channels: ['tt']});
   for (let i = 0; i < 9; i++) s.followers.push({id: 'x' + i, channel: 'ig', date: t(-56 + i * 7), count: 1180 + i * 21 + i % 3 * 9}, {id: 'y' + i, channel: 'li', date: t(-56 + i * 7), count: 430 + i * 8});
   s.rivals = [{id: 'w1', name: 'Kaffeehaus am Markt', channel: 'ig', url: '', note: 'Kurze Reels mit immer gleichem Einstieg. Viele Kommentare auf Fragen in der Caption.', verdict: 'gut', date: h}];

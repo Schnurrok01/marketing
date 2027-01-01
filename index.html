@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Die Seite darf nichts an fremde Server senden. Alle Inhalte bleiben in diesem Browser. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#7A1F33">
+<title>Marketing Tool</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  color-scheme:light;
+  --rot:#7A1F33; --rot-dunkel:#5E1526; --hauch:#FAF3F5; --hauch2:#F3E4E8;
+  --linie:#E9DEE1; --rand:#94808A; --tinte:#2A1A1E; --leise:#6B585E;
+  --r:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinte);background:#fff}
+h1,h2,h3,p,ul{margin:0}
+h1{font-size:1.6rem;font-weight:650;letter-spacing:-.01em}
+h2{font-size:1rem;font-weight:650}
+h3{font-size:.9rem;font-weight:650}
+ul{padding:0;list-style:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--rot);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.leise{color:var(--leise)} .klein{font-size:.85rem}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;padding:8px 12px;z-index:9}
+.skip:focus{left:8px}
+
+/* Grundaufbau */
+.app{display:grid;grid-template-columns:212px minmax(0,1fr);min-height:100dvh}
+.seite{border-right:1px solid var(--linie);padding:24px 14px;position:sticky;top:0;height:100dvh;overflow:auto}
+.marke{display:flex;align-items:center;gap:10px;font-weight:650;padding:0 10px 22px}
+.marke i{width:22px;height:22px;border-radius:6px;background:var(--rot);display:block}
+nav a{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:8px;color:var(--leise);text-decoration:none;margin-bottom:2px}
+nav a:hover{background:var(--hauch)}
+nav a[aria-current]{background:var(--hauch2);color:var(--rot);font-weight:600}
+nav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{padding:28px 36px 64px;max-width:1240px;width:100%;outline:none}
+.kopf{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:22px}
+.kopf h1{margin-right:auto}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.zwischen{justify-content:space-between}
+
+/* Bausteine */
+.btn{border:1px solid var(--linie);background:#fff;border-radius:8px;padding:7px 13px;min-height:36px}
+.btn:hover{border-color:var(--rot);color:var(--rot)}
+.btn.haupt{background:var(--rot);border-color:var(--rot);color:#fff;font-weight:600}
+.btn.haupt:hover{background:var(--rot-dunkel);color:#fff}
+.btn.text{border-color:transparent;color:var(--rot);padding-inline:8px;background:none}
+.btn.text:hover{background:var(--hauch)}
+.btn.eng{padding:3px 10px;min-height:30px;font-size:.86rem}
+.feld,select,textarea,input:not([type=checkbox],[type=color],[type=file],[type=radio]){border:1px solid var(--rand);border-radius:8px;padding:7px 10px;background:#fff;width:100%;min-height:36px}
+.kopf select{width:auto;max-width:210px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--rot);flex:none;margin:0}
+input[type=color]{width:38px;height:36px;padding:3px;border:1px solid var(--rand);border-radius:8px;background:#fff}
+.karte{border:1px solid var(--linie);border-radius:var(--r);padding:18px;min-width:0}
+.karte>h2,.karte>.reihe:first-child{margin-bottom:12px}
+.raster{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.raster.drei{grid-template-columns:repeat(3,minmax(0,1fr))}
+.breit{grid-column:1/-1}
+.zeile{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--linie)}
+li.zeile:first-child{border-top:0}
+.zeile .haupttext{flex:1;min-width:0}
+.link{border:0;background:none;padding:2px 0;text-align:left;max-width:100%;overflow-wrap:anywhere}
+.link:hover{color:var(--rot);text-decoration:underline}
+.fertig .link{text-decoration:line-through;color:var(--leise)}
+.punkt{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--f,#999);flex:none}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:20px;border:1px solid var(--linie);padding:1px 9px;font-size:.8rem;color:var(--leise);white-space:nowrap}
+.tag.rot{border-color:var(--rot);color:var(--rot)}
+.leer{color:var(--leise);padding:8px 0}
+.hinweis{background:var(--hauch);border:1px solid var(--hauch2);border-left:3px solid var(--rot);border-radius:8px;padding:12px 16px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hinweis p{flex:1;min-width:220px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--linie);background:#fff;border-radius:20px;padding:4px 13px;min-height:32px;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.chip:hover{border-color:var(--rot)}
+.chip[aria-pressed=true],.chip:has(input:checked){background:var(--rot);border-color:var(--rot);color:#fff}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip:has(:focus-visible){outline:2px solid var(--rot);outline-offset:2px}
+.um{display:inline-flex;border:1px solid var(--linie);border-radius:8px;overflow:hidden}
+.um button{border:0;background:#fff;padding:7px 14px;min-height:34px}
+.um button[aria-pressed=true]{background:var(--hauch2);color:var(--rot);font-weight:600}
+.um button:focus-visible{outline-offset:-2px}
+
+/* Notizen */
+.notizen{display:grid;grid-template-columns:200px 260px minmax(0,1fr);border:1px solid var(--linie);border-radius:var(--r);min-height:68vh}
+.notizen>*{padding:14px;min-width:0}.notizen>*+*{border-left:1px solid var(--linie)}
+.ordner{display:flex;align-items:center;border-radius:7px}
+.ordner>button:first-child{flex:1;border:0;background:none;text-align:left;padding:6px 8px;min-width:0;overflow-wrap:anywhere}
+.ordner:hover{background:var(--hauch)}.ordner.an{background:var(--hauch2);color:var(--rot);font-weight:600}
+.mini{border:0;background:none;padding:2px 8px;min-width:28px;min-height:28px;border-radius:6px;color:var(--leise)}
+.mini:hover{background:var(--hauch2);color:var(--rot)}
+.nkarte{display:block;width:100%;border:0;background:none;text-align:left;padding:10px;border-radius:8px;overflow-wrap:anywhere}
+.nkarte:hover{background:var(--hauch)}.nkarte[aria-pressed=true]{background:var(--hauch2)}
+.nkarte b{display:block;font-weight:600}
+.editor{display:flex;flex-direction:column;gap:10px}
+.editor .titel{border:0!important;font-size:1.25rem;font-weight:650;padding-inline:0!important;border-radius:0!important}
+.editor textarea{flex:1;border:0;resize:none;padding:0;min-height:300px;border-radius:0;line-height:1.65}
+
+/* Monat */
+.monat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--linie);border-left:1px solid var(--linie)}
+.wtag{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));color:var(--leise);font-size:.82rem;padding-bottom:6px}
+.wtag span{padding-left:8px}
+.tag-zelle{border-right:1px solid var(--linie);border-bottom:1px solid var(--linie);min-height:108px;padding:5px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.tag-zelle.aus{background:#FCFAFA}.tag-zelle.aus .tnr{color:#8A767D}
+.tag-zelle.ziel{background:var(--hauch2)}
+.tnr{border:0;background:none;align-self:flex-start;font-size:.82rem;color:var(--leise);border-radius:12px;min-width:26px;min-height:26px;padding:0 6px}
+.tnr:hover{background:var(--hauch2);color:var(--rot)}
+.heute .tnr{background:var(--rot);color:#fff;font-weight:600}
+.tnr .lang{display:none}
+.post{display:block;position:relative;color:inherit;text-decoration:none;border:1.5px solid var(--f,#94808A);background:#fff;border-radius:7px;padding:3px 7px;text-align:left;font-size:.8rem;line-height:1.35;width:100%;min-width:0;overflow:hidden}
+.post b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.post span{color:var(--leise)}
+.post.idee{border-style:dashed}.post.geplant,.post.live{background:color-mix(in srgb,var(--f,#94808A) 16%,#fff)}
+.post[draggable=true]{cursor:grab}
+.post:hover{box-shadow:0 0 0 2px var(--hauch2)}
+.termin{border:0;border-left:3px solid var(--f,#94808A);background:color-mix(in srgb,var(--f,#94808A) 10%,#fff);border-radius:5px;padding:2px 7px;text-align:left;font-size:.8rem;line-height:1.35;width:100%;overflow:hidden;min-width:0}
+.termin.fokus{background:var(--rot);color:#fff;border-left-color:var(--rot-dunkel)}
+.termin.aufgabe{background:#fff;border:1px solid var(--linie)}
+.planung{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:20px}
+.ablage{display:flex;flex-direction:column;gap:7px}
+.ablage.ziel{background:var(--hauch2)}
+.spalten{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.spalte{background:var(--hauch);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:7px;min-height:160px}
+.spalte.ziel{background:var(--hauch2)}
+.legende{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:.82rem;color:var(--leise)}
+.legende i{display:inline-block;width:18px;height:12px;border:1.5px solid var(--leise);border-radius:4px;margin-right:6px;vertical-align:-1px}
+
+/* Woche */
+.woche{overflow-x:auto;position:relative}
+.wgitter{display:grid;grid-template-columns:46px repeat(7,minmax(92px,1fr));min-width:700px}
+.wkopf{padding:6px;border-left:1px solid var(--linie);border-bottom:1px solid var(--linie);display:flex;flex-direction:column;gap:3px;min-width:0}
+.wkopf.heute>b{color:var(--rot)}
+.wtagspalte{position:relative;border-left:1px solid var(--linie);background:repeating-linear-gradient(#fff 0 47px,var(--linie) 47px 48px)}
+.wtagspalte .slot{display:block;width:100%;height:48px;border:0;background:none;padding:0}
+.wtagspalte .slot:hover{background:var(--hauch)}
+.wtagspalte .slot:focus-visible{outline-offset:-2px}
+.wtagspalte .termin{position:absolute;z-index:1}
+.wstd{font-size:.75rem;color:var(--leise);height:48px;text-align:right;padding-right:6px}
+
+/* Insights */
+.zahl{font-size:1.8rem;font-weight:650;letter-spacing:-.02em;line-height:1.3}
+.balken{display:grid;grid-template-columns:minmax(80px,130px) 1fr auto;gap:10px;align-items:center;padding:5px 0;font-size:.9rem}
+.balken>span:first-child{overflow-wrap:anywhere}
+.bahn{height:12px;background:var(--hauch);border-radius:4px;position:relative}
+.bahn i{display:block;height:100%;border-radius:4px;background:#C9B4BA}
+.bahn i.top{background:var(--rot)}
+.bahn u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--tinte)}
+.vorschlag{border:1.5px solid var(--rot);background:var(--hauch)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--linie);vertical-align:top}
+th{font-weight:600;color:var(--leise)}
+.scroll{overflow-x:auto;position:relative}
+
+/* Dialoge */
+dialog{border:0;border-radius:14px;padding:0;width:min(640px,calc(100vw - 24px));max-height:min(92dvh,900px);color:inherit;box-shadow:0 20px 60px #2A1A1E40}
+dialog:modal{overscroll-behavior:contain}
+dialog::backdrop{background:#2A1A1E66;overflow:hidden;overscroll-behavior:contain}
+dialog h1{font-size:1.2rem}
+.dkopf{display:flex;justify-content:space-between;align-items:center;padding:18px 22px 6px}
+.dinhalt{padding:10px 22px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.dinhalt>.ganz{grid-column:1/-1}
+.dinhalt label.l,.l{display:block;font-size:.86rem;font-weight:600}
+.l>input,.l>select,.l>textarea{font-weight:400;margin-top:4px;font-size:.95rem}
+fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-size:.86rem;font-weight:600;padding:0;margin-bottom:6px}
+.dfuss{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--linie);padding:12px 22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dfuss .platz{flex:1}
+.warn{color:var(--rot);font-size:.88rem;visibility:hidden;flex-basis:100%}
+.warn.da{visibility:visible}
+.check{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.werte{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.werte label{font-size:.78rem;color:var(--leise)}
+[hidden]{display:none!important}
+
+/* Meldungen */
+#meldungen{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:10px;width:min(360px,calc(100vw - 36px));z-index:5;max-height:80dvh;overflow:auto}
+.meldung{background:var(--tinte);color:#fff;border-radius:10px;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.meldung p{flex:1;min-width:150px;overflow-wrap:anywhere}
+.meldung .btn{background:none;border-color:#ffffff80;color:#fff}
+.meldung.alarm{background:#fff;color:inherit;border:1.5px solid var(--rot);box-shadow:0 10px 30px #2A1A1E30}
+.meldung.alarm .btn{color:inherit;border-color:var(--linie)}
+
+@media(max-width:1080px){
+  .notizen{grid-template-columns:160px 200px minmax(0,1fr)}
+  .planung{grid-template-columns:1fr}.ablage{order:-1}
+  main{padding-inline:22px}
+}
+@media(max-width:760px){
+  .app{display:block}
+  .seite{position:fixed;inset:auto 0 0 0;height:auto;z-index:4;background:#fff;border:0;border-top:1px solid var(--linie);padding:4px 6px calc(4px + env(safe-area-inset-bottom));overflow-x:auto}
+  .marke{display:none}
+  nav{display:flex}
+  nav a{flex:1 0 74px;flex-direction:column;gap:2px;font-size:.72rem;padding:6px 2px;margin:0}
+  main{padding:18px 16px 110px}
+  #meldungen{bottom:84px}
+  .raster,.raster.drei,.spalten,.notizen{grid-template-columns:minmax(0,1fr)}
+  .notizen>*+*{border-left:0;border-top:1px solid var(--linie)}
+  .wtag{display:none}
+  .monat{display:block;border-left:0}
+  .tag-zelle{min-height:0;border-right:0}
+  .tag-zelle.leertag,.tag-zelle.aus{display:none}
+  .tnr .lang{display:inline}
+  .werte{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){.um{max-width:100%}.um button{padding-inline:9px;font-size:.9rem;min-width:0}.zeile{flex-wrap:wrap}.zeile .haupttext{flex-basis:60%}.dinhalt{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.btn,.chip,nav a{transition:background .12s,border-color .12s}}
+</style>
+</head>
+<body>
+<a class="skip" href="#inhalt" data-act="skip">Zum Inhalt</a>
+<div class="app">
+  <div class="seite">
+    <div class="marke"><i></i>Marketing Tool</div>
+    <nav id="nav" aria-label="Bereiche"></nav>
+  </div>
+  <main id="inhalt" tabindex="-1"></main>
+</div>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+<dialog id="frage" aria-labelledby="frage-t"></dialog>
+<div id="meldungen" role="status"></div>
+<script>
+'use strict';
+/* ========== Hilfen ========== */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const p2 = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+const uhr = d => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const isoZeit = d => `${iso(d)}T${uhr(d)}`;
+const tagVon = s => new Date(s + 'T12:00');                       // mittags, damit die Zeitumstellung nichts verschiebt
+const plusTage = (s, n) => { const d = tagVon(s); d.setDate(d.getDate() + n); return iso(d); };
+const plusMonate = (s, n) => { const d = tagVon(s), t = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n);
+  d.setDate(Math.min(t, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return iso(d); };
+const heute = () => iso(new Date());
+const montag = s => plusTage(s, -((tagVon(s).getDay() + 6) % 7));
+const WT = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const wtag = s => WT[(tagVon(s).getDay() + 6) % 7];
+const fmt = (s, o = {day: 'numeric', month: 'short'}) => tagVon(s).toLocaleDateString('de-DE', o);
+const fmtLang = s => fmt(s, {weekday: 'long', day: 'numeric', month: 'long'});
+const fmtMonat = m => fmt(m + '-01', {month: 'long', year: 'numeric'});
+const relativ = s => s === heute() ? 'heute' : s === plusTage(heute(), 1) ? 'morgen' : s === plusTage(heute(), -1) ? 'gestern' : `${wtag(s)}, ${fmt(s)}`;
+const nr = n => Number(n).toLocaleString('de-DE');
+const proz = x => (x * 100).toLocaleString('de-DE', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' %';
+const url = u => /^https?:\/\//i.test(u || '') ? u : '';
+const min = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+
+const STATUS = {idee: 'Idee', entwurf: 'Entwurf', geplant: 'Fertig geplant', live: 'Veröffentlicht'};
+const WERTE = {reach: 'Reichweite', likes: 'Likes', comments: 'Kommentare', shares: 'Geteilt', saves: 'Gespeichert', clicks: 'Klicks', leads: 'Anfragen'};
+const WDH = {'': 'Nie', tag: 'Täglich', woche: 'Wöchentlich', monat: 'Monatlich'};
+const VORLAUF = {'': 'Keine', 0: 'Zum Beginn', 10: '10 Minuten vorher', 30: '30 Minuten vorher', 60: '1 Stunde vorher', 1440: '1 Tag vorher'};
+const URTEIL = {gut: 'Gut gemacht', beobachten: 'Beobachten', schwach: 'Schwach'};
+const FARBEN = ['#7A1F33', '#C4798A', '#5B3A5E', '#4F6272', '#B4654A', '#7B7377'];
+
+/* ========== Daten ========== */
+const KEY = 'marketing-tool';
+const neu = () => ({
+  v: 1, projects: [], folders: [], notes: [], tasks: [], events: [], posts: [], followers: [], rivals: [], reminders: [], fired: {},
+  channels: [['ig', 'Instagram', 'IG', '#7A1F33'], ['li', 'LinkedIn', 'LI', '#4F6272'], ['tt', 'TikTok', 'TT', '#2A1A1E'], ['web', 'Website', 'Web', '#B4654A']]
+    .map(([id, name, short, color]) => ({id, name, short, color, hidden: false})),
+  topics: [{id: 'wissen', name: 'Wissen', target: 50}, {id: 'einblicke', name: 'Einblicke', target: 30}, {id: 'verkauf', name: 'Verkauf', target: 20}],
+  formats: ['Reel', 'Karussell', 'Bild', 'Story', 'Video', 'Textbeitrag', 'Blogartikel'],
+  settings: {lastBackup: '', since: heute(), demo: false}
+});
+/* Bringt geladene oder importierte Daten in eine sichere, vollständige Form. */
+function pruefen(x) {
+  if (!x || typeof x !== 'object' || x.v !== 1 || !Array.isArray(x.posts) || !Array.isArray(x.notes)) throw new Error('Das ist keine Sicherung aus dem Marketing Tool.');
+  const n = neu(), s = (v, m = 50000) => typeof v === 'string' ? v.slice(0, m) : typeof v === 'number' ? String(v) : '';
+  const id = v => /^[\w-]{1,40}$/.test(v) ? v : '', ja = v => v === true;
+  const d = v => /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(tagVon(v)) ? v : '', t = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : '';
+  const dt = v => typeof v === 'string' && d(v.slice(0, 10)) && t(v.slice(11)) ? v : '', f = v => /^#[0-9a-f]{6}$/i.test(v) ? v : '#7B7377';
+  const z = v => v === '' || v == null || !isFinite(v) ? null : Math.max(0, Math.round(+v));
+  const eins = (v, o, std) => Object.hasOwn(o, v ?? '#') ? String(v) : std;
+  const liste = (k, fn) => { const da = new Set(); return (Array.isArray(x[k]) ? x[k] : []).filter(o => o && typeof o === 'object').map(o => ({id: id(o.id) || uid(), ...fn(o)})).filter(o => !da.has(o.id) && da.add(o.id)); };
+  const werte = m => Object.fromEntries(Object.entries(m && typeof m === 'object' ? m : {}).filter(([k, v]) => id(k) && v && typeof v === 'object').map(([k, v]) => [k, Object.fromEntries(Object.keys(WERTE).map(w => [w, z(v[w])]))]));
+  const r = {v: 1,
+    projects: liste('projects', o => ({name: s(o.name, 80) || 'Projekt', color: f(o.color)})),
+    channels: liste('channels', o => ({name: s(o.name, 40) || 'Kanal', short: s(o.short, 4), color: f(o.color), hidden: ja(o.hidden)})),
+    topics: liste('topics', o => ({name: s(o.name, 40), target: Math.min(100, z(o.target) ?? 0)})),
+    folders: liste('folders', o => ({name: s(o.name, 80) || 'Ordner', parent: id(o.parent)})),
+    notes: liste('notes', o => ({title: s(o.title, 300), body: s(o.body, 500000), folder: id(o.folder), project: id(o.project), updated: z(o.updated) || Date.now()})),
+    tasks: liste('tasks', o => ({title: s(o.title, 300), due: d(o.due), prio: ja(o.prio), project: id(o.project), repeat: eins(o.repeat, WDH, ''), remindAt: dt(o.remindAt), done: ja(o.done), doneAt: d(o.doneAt), note: s(o.note)})),
+    events: liste('events', o => ({title: s(o.title, 300), kind: o.kind === 'fokus' ? 'fokus' : 'termin', date: d(o.date), start: t(o.start), end: t(o.end), project: id(o.project), task: id(o.task), remind: eins(o.remind, VORLAUF, ''), note: s(o.note)})).filter(o => o.date && o.start && o.end > o.start),
+    posts: liste('posts', o => ({title: s(o.title, 300), format: s(o.format, 40), text: s(o.text), date: d(o.date), time: t(o.time), status: eins(o.status, STATUS, 'idee'), project: id(o.project), channels: (Array.isArray(o.channels) ? o.channels : []).filter(id), topic: id(o.topic), url: url(s(o.url, 2000)), source: id(o.source), metrics: werte(o.metrics),
+      checklist: (Array.isArray(o.checklist) ? o.checklist : []).filter(c => c && c.t).map(c => ({t: s(c.t, 200), d: ja(c.d)}))})),
+    followers: liste('followers', o => ({channel: id(o.channel), date: d(o.date), count: z(o.count) ?? 0})).filter(o => o.date && o.channel),
+    rivals: liste('rivals', o => ({name: s(o.name, 120), channel: id(o.channel), url: url(s(o.url, 2000)), note: s(o.note), verdict: eins(o.verdict, URTEIL, 'beobachten'), date: d(o.date) || heute()})),
+    reminders: liste('reminders', o => ({title: s(o.title, 300), at: dt(o.at), done: ja(o.done), project: id(o.project)})).filter(o => o.at),
+    formats: [...new Set((Array.isArray(x.formats) ? x.formats : n.formats).map(v => s(v, 40)).filter(Boolean))], fired: {},
+    settings: {lastBackup: d(x.settings?.lastBackup), since: d(x.settings?.since) || heute(), demo: ja(x.settings?.demo)}};
+  for (const k in x.fired || {}) r.fired[s(k, 120)] = 1;
+  // Ordner, deren Elternkette fehlt oder im Kreis läuft, nach oben holen
+  for (const o of r.folders) { const weg = new Set([o.id]); let e = o.parent; while (e) { const q = r.folders.find(y => y.id === e); if (!q || weg.has(e)) { o.parent = ''; break; } weg.add(e); e = q.parent; } }
+  return r;
+}
+let S, ladefehler = false;
+function laden() {
+  const roh = localStorage.getItem(KEY);
+  if (!roh) return neu();
+  try { return pruefen(JSON.parse(roh)); }
+  catch { localStorage.setItem(KEY + '-defekt', roh); ladefehler = true; return neu(); }
+}
+try { S = laden(); } catch { S = neu(); ladefehler = true; }
+function sichern() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  catch { melde('Speichern hat nicht geklappt. Bitte lege jetzt unter Einstellungen eine Sicherung an.', null, 0); return false; }
+}
+const aendern = () => { sichern(); zeigen(); };
+addEventListener('storage', e => { if (e.key === KEY && e.newValue) { S = laden(); zeigen(); } });   // zweiter Tab
+
+const finde = (k, id) => S[k].find(o => o.id === id);
+const projekt = id => finde('projects', id);
+const kanal = id => finde('channels', id);
+const farbe = id => projekt(id)?.color || '#94808A';
+const ui = {projekt: '', monat: heute().slice(0, 7), kal: 'woche', tag: heute(), plan: 'monat', kanal: '', ordner: '', notiz: '', suche: '', zeitraum: '3', ikanal: '', werkzeug: 'ideen', alter: '60'};
+const passt = o => !ui.projekt || o.project === ui.projekt;
+
+/* ========== Meldungen und Dialoge ========== */
+function melde(text, knopf, ms = 7000) {
+  const el = document.createElement('div'); el.className = 'meldung';
+  el.innerHTML = `<p>${esc(text)}</p>`;
+  const b = document.createElement('button'); b.className = 'btn eng'; b.textContent = knopf ? knopf[0] : 'Schließen';
+  b.onclick = () => { el.remove(); knopf?.[1](); }; el.append(b);
+  $('#meldungen').append(el); if (ms) setTimeout(() => el.remove(), ms);
+}
+function frage(titel, text, ja) {
+  return new Promise(ok => {
+    const d = $('#frage'); d.returnValue = '';
+    d.innerHTML = `<div class="dkopf"><h1 id="frage-t">${esc(titel)}</h1></div><div class="dinhalt"><p class="ganz">${esc(text)}</p></div>
+      <form method="dialog" class="dfuss"><span class="platz"></span><button class="btn" value="" autofocus>Abbrechen</button><button class="btn haupt" value="ja">${esc(ja)}</button></form>`;
+    d.addEventListener('close', () => { const r = d.returnValue === 'ja'; d.returnValue = ''; ok(r); }, {once: true});
+    d.showModal();
+  });
+}
+let dlgSave = null, dlgWeg = null, schmutzig = false;
+function dialog(titel, felder, speichern, {loeschen, extra = '', knopf = 'Speichern'} = {}) {
+  const d = $('#dlg'); dlgSave = speichern; dlgWeg = loeschen; schmutzig = false;
+  d.innerHTML = `<form id="dform"><div class="dkopf"><h1 id="dlg-t">${esc(titel)}</h1><button type="button" class="mini" data-act="dlgzu" aria-label="Fenster schließen">✕</button></div>
+    <div class="dinhalt">${felder}</div>
+    <div class="dfuss">${loeschen ? '<button type="button" class="btn text" data-act="dlgweg">Löschen</button>' : ''}${extra}<span class="platz"></span>
+    <button type="button" class="btn text" id="verwerfen" data-act="verwerfen" aria-describedby="dwarn" hidden>Verwerfen</button>
+    <button type="button" class="btn" data-act="dlgzu">Abbrechen</button><button class="btn haupt">${esc(knopf)}</button><p class="warn" id="dwarn">Du hast ungespeicherte Änderungen.</p></div></form>`;
+  if (!d.open) d.showModal();
+  d.scrollTop = 0;
+}
+const dlg = $('#dlg');
+dlg.addEventListener('input', () => schmutzig = true);
+function warnen() { $('#dwarn').classList.add('da'); const v = $('#verwerfen'); v.hidden = false; v.focus(); }
+dlg.addEventListener('cancel', e => { if (e.target === dlg && schmutzig && $('#verwerfen')?.hidden) { e.preventDefault(); warnen(); } });
+dlg.addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target, w = Object.fromEntries(new FormData(f));
+  for (const k in w) if (typeof w[k] === 'string') w[k] = w[k].trim();
+  if (dlgSave(w, f) !== false) { schmutzig = false; dlg.close(); aendern(); }
+});
+const opt = (o, v) => o.map(([k, n]) => `<option value="${esc(k)}"${String(k) === String(v ?? '') ? ' selected' : ''}>${esc(n)}</option>`).join('');
+const feld = (l, n, v = '', a = '', ganz) => `<label class="l${ganz ? ' ganz' : ''}">${l}<input name="${n}" value="${esc(v)}" ${a}></label>`;
+const wahl = (l, n, o, v, a = '') => `<label class="l">${l}<select name="${n}" ${a}>${opt(o, v)}</select></label>`;
+const lang = (l, n, v = '', z = 4) => `<label class="l ganz">${l}<textarea name="${n}" rows="${z}">${esc(v)}</textarea></label>`;
+const wahlProjekt = v => wahl('Projekt', 'project', [['', 'Ohne Projekt'], ...S.projects.map(p => [p.id, p.name])], v);
+/* Löschen mit Rückgängig */
+function loesche(k, id, name) {
+  const i = S[k].findIndex(o => o.id === id); if (i < 0) return;
+  const [o] = S[k].splice(i, 1); aendern();
+  melde(`${name} gelöscht.`, ['Rückgängig', () => { S[k].splice(Math.min(i, S[k].length), 0, o); aendern(); }]);
+}
+const setze = (k, id, w) => { const o = id && finde(k, id); if (o) Object.assign(o, w); else S[k].push({id: uid(), ...w}); };
+
+/* ========== Erinnerungen ========== */
+function alarme() {
+  return [
+    ...S.reminders.filter(o => !o.done).map(o => ({art: 'reminders', id: o.id, titel: o.title, at: o.at})),
+    ...S.tasks.filter(o => !o.done && o.remindAt).map(o => ({art: 'tasks', id: o.id, titel: o.title, at: o.remindAt})),
+    ...S.events.filter(o => o.remind !== '').map(o => ({art: 'events', id: o.id, titel: `${o.start} ${o.title}`, at: isoZeit(new Date(new Date(`${o.date}T${o.start}`) - o.remind * 6e4)), ende: `${o.date}T${o.end}`}))
+  ].map(a => ({...a, key: `${a.id}@${a.at}`})).sort((a, b) => a.at.localeCompare(b.at));
+}
+function ticken() {
+  const jetzt = isoZeit(new Date()), alle = alarme(), faellig = alle.filter(a => a.at <= jetzt && !S.fired[a.key]);
+  if (!faellig.length) return;
+  const noch = new Set(alle.map(a => a.key)); for (const k in S.fired) if (!noch.has(k)) delete S.fired[k];
+  for (const a of faellig) {
+    S.fired[a.key] = 1;
+    if (a.ende && a.ende < jetzt) continue;                        // Termin ist schon vorbei
+    alarmZeigen(a);
+    if ('Notification' in window && Notification.permission === 'granted') {
+      const o = {body: 'Erinnerung', tag: a.key, icon: 'icon-180.png'};
+      try { new Notification(a.titel, o); } catch { navigator.serviceWorker?.ready.then(r => r.showNotification(a.titel, o)); }
+    }
+  }
+  sichern();
+}
+function alarmZeigen(a) {
+  const el = document.createElement('div'); el.className = 'meldung alarm';
+  el.innerHTML = `<p><b>${esc(a.titel)}</b><br><span class="klein leise">Erinnerung ${esc(relativ(a.at.slice(0, 10)))}, ${a.at.slice(11)} Uhr</span></p>
+    <div class="reihe"><button class="btn eng">${a.art === 'events' ? 'Gesehen' : 'Erledigt'}</button><button class="btn eng">In 10 Minuten</button></div>`;
+  const [ok, spaeter] = $$('button', el);
+  ok.onclick = () => { el.remove(); if (a.art === 'reminders') { const r = finde('reminders', a.id); if (r) r.done = true; aendern(); } if (a.art === 'tasks' && !finde('tasks', a.id)?.done) abhaken(a.id); };
+  spaeter.onclick = () => { el.remove(); const at = isoZeit(new Date(Date.now() + 6e5)), o = finde(a.art, a.id);
+    if (a.art === 'events') S.reminders.push({id: uid(), title: a.titel, at, done: false, project: ''}); else if (o) o[a.art === 'tasks' ? 'remindAt' : 'at'] = at; aendern(); };
+  $('#meldungen').append(el);
+}
+function abhaken(id) {
+  const t = finde('tasks', id); if (!t) return;
+  t.done = !t.done; t.doneAt = t.done ? heute() : '';
+  if (t.done && t.repeat) {
+    const weiter = s => t.repeat === 'monat' ? plusMonate(s, 1) : plusTage(s, t.repeat === 'tag' ? 1 : 7);
+    const alt = t.due || heute(); let due = weiter(alt); while (due < heute()) due = weiter(due);
+    const versatz = Math.round((tagVon(due) - tagVon(alt)) / 864e5);
+    S.tasks.push({...t, id: uid(), done: false, doneAt: '', due, remindAt: t.remindAt && plusTage(t.remindAt.slice(0, 10), versatz) + t.remindAt.slice(10)});
+    t.repeat = ''; melde(`Nächstes Mal: ${relativ(due)}.`);
+  }
+  aendern();
+}
+
+/* ========== Dateien ========== */
+function datei(name, inhalt, typ) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([inhalt], {type: typ})); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3e4);
+}
+function exportieren() {
+  S.settings.lastBackup = heute(); sichern();
+  datei(`marketing-tool-sicherung-${heute()}.json`, JSON.stringify(S, null, 1), 'application/json'); zeigen();
+  melde('Sicherung heruntergeladen. Bewahre die Datei gut auf und lade sie nicht auf GitHub hoch.');
+}
+async function importieren(f) {
+  let n; try { n = pruefen(JSON.parse(await f.text())); } catch (e) { return melde(e instanceof SyntaxError ? 'Die Datei ist keine lesbare Sicherung.' : e.message, null, 0); }
+  if (!await frage('Sicherung einlesen?', `Die Datei enthält ${n.notes.length} Notizen, ${n.tasks.length} Aufgaben, ${n.events.length} Termine und ${n.posts.length} Beiträge. Sie ersetzt alles, was gerade in diesem Browser gespeichert ist.`, 'Ersetzen')) return;
+  const alt = S; S = n; ui.projekt = ui.ordner = ui.notiz = ui.kanal = ui.ikanal = ''; aendern();
+  melde('Sicherung eingelesen.', ['Rückgängig', () => { S = alt; aendern(); }], 20000);
+}
+/* Kalenderdatei nach RFC 5545, Zeiten ohne Zeitzone gelten als Ortszeit */
+function ics(a) {
+  const t = s => String(s).replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n'), z = s => s.replace(/[-:]/g, '') + '00';
+  const falten = l => { let r = '', b = 0; for (const c of l) { const n = new TextEncoder().encode(c).length; if (b + n > 73) { r += '\r\n '; b = 1; } r += c; b += n; } return r; };
+  const stempel = new Date().toISOString().replace(/[-:]|\.\d+/g, ''), seq = Math.floor(Date.now() / 1000) - 1.7e9;
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Marketing Tool//DE', 'CALSCALE:GREGORIAN', ...a.flatMap(e => ['BEGIN:VEVENT', `UID:${e.id}@marketing-tool`, `SEQUENCE:${seq}`, `DTSTAMP:${stempel}`,
+    `DTSTART:${z(e.von)}`, `DTEND:${z(e.bis)}`, `SUMMARY:${t(e.titel)}`, ...(e.note ? [`DESCRIPTION:${t(e.note)}`] : []),
+    ...(e.vor === '' ? [] : ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${t(e.titel)}`, `TRIGGER:-PT${+e.vor}M`, 'END:VALARM']), 'END:VEVENT']), 'END:VCALENDAR'].map(falten).join('\r\n') + '\r\n';
+}
+const icsEintrag = (k, o) => { if (k === 'events') return {id: o.id, titel: (o.kind === 'fokus' ? 'Fokus: ' : '') + o.title, von: `${o.date}T${o.start}`, bis: `${o.date}T${o.end}`, vor: o.remind, note: o.note};
+  const at = k === 'tasks' ? o.remindAt : o.at; return {id: o.id, titel: o.title, von: at, bis: isoZeit(new Date(+new Date(at) + 9e5)), vor: '0', note: o.note}; };
+function icsAlle() {
+  const j = isoZeit(new Date());
+  const a = [...S.events.map(o => icsEintrag('events', o)), ...S.tasks.filter(o => !o.done && o.remindAt).map(o => icsEintrag('tasks', o)), ...S.reminders.filter(o => !o.done).map(o => icsEintrag('reminders', o))].filter(e => e.von >= j);
+  if (!a.length) return melde('Es gibt keine kommenden Termine oder Erinnerungen.');
+  datei('marketing-tool-kalender.ics', ics(a), 'text/calendar'); melde(`${a.length} Einträge als Kalenderdatei gespeichert. Öffne sie mit deinem Kalender.`);
+}
+
+/* ========== CSV ========== */
+function csvLesen(t) {
+  t = t.replace(/^\uFEFF/, '').replace(/^sep=(.)\r?\n/i, '');
+  const kopf = t.split(/\r?\n/, 1)[0], tr = [';', '\t', ','].map(c => [c, kopf.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const z = [[]]; let f = '', q = false;
+  for (let i = 0; i < t.length; i++) { const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"' && !f) q = true; else if (c === tr) { z.at(-1).push(f); f = ''; }
+    else if (c === '\n') { z.at(-1).push(f.replace(/\r$/, '')); f = ''; z.push([]); } else f += c; }
+  z.at(-1).push(f.replace(/\r$/, ''));
+  return z.filter(r => r.some(c => c.trim()));
+}
+const csvZahl = s => { s = String(s ?? '').replace(/[\s\u00a0'%]/g, ''); if (!s) return null;
+  if (/^\d{1,3}([.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g, ''); else if (/,\d+$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, '');
+  return /^\d+(\.\d+)?$/.test(s) ? Math.round(+s) : null; };
+function csvDatum(s, art) {
+  s = String(s ?? '').trim(); let m, j, mo, t;
+  if (m = s.match(/^(\d{4})-(\d\d?)-(\d\d?)/)) [, j, mo, t] = m;
+  else if (m = s.match(/^(\d\d?)\.(\d\d?)\.(\d{2,4})/)) [, t, mo, j] = m;
+  else if (m = s.match(/^(\d\d?)\/(\d\d?)\/(\d{2,4})/)) art === 'tm' ? [, t, mo, j] = m : [, mo, t, j] = m;
+  else return null;
+  if (j.length === 2) j = '20' + j;
+  const d = `${j}-${p2(mo)}-${p2(t)}`, dd = tagVon(d); if (isNaN(dd) || iso(dd) !== d) return null;
+  const u = s.match(/[ T](\d\d?):(\d\d)(?::\d\d)?\s*(am|pm)?/i); let h = u && +u[1]; if (u?.[3]) h = h % 12 + (/pm/i.test(u[3]) ? 12 : 0);
+  return {date: d, time: u && h < 24 && +u[2] < 60 ? `${p2(h)}:${u[2]}` : ''};
+}
+const CSVF = {title: ['Titel', /titel|title|beschreibung|description|caption|name|text/i], date: ['Datum', /datum|date|zeit|time/i], channel: ['Kanal', /kanal|channel|plattform|platform|netzwerk/i], format: ['Format', /format|typ|type|art/i],
+  reach: ['Reichweite', /reichweite|reach|erreicht|impressions|impressionen|views|aufrufe/i], likes: ['Likes', /like|gefällt|reaktion|reaction/i], comments: ['Kommentare', /kommentar|comment/i], shares: ['Geteilt', /geteilt|share|repost/i], saves: ['Gespeichert', /gespeichert|save/i], clicks: ['Klicks', /klick|click/i], leads: ['Anfragen', /anfrage|lead|conversion/i]};
+async function csvOeffnen(f) {
+  const b = new Uint8Array(await f.arrayBuffer()); let t;
+  if (b[0] === 255 && b[1] === 254) t = new TextDecoder('utf-16le').decode(b); else try { t = new TextDecoder('utf-8', {fatal: true}).decode(b); } catch { t = new TextDecoder('windows-1252').decode(b); }
+  const z = csvLesen(t); if (z.length < 2) return melde('In der Datei stehen keine Zeilen mit Zahlen.');
+  const k = z[0], genutzt = new Set(), o = [['', 'Nicht vorhanden'], ...k.map((n, i) => [i, n || `Spalte ${i + 1}`])];
+  const rate = re => { const i = k.findIndex((n, j) => !genutzt.has(j) && re.test(n)); if (i < 0) return ''; genutzt.add(i); return i; };
+  const teile = z.slice(1).flatMap(r => r).map(c => c.match(/^\s*(\d\d?)\/(\d\d?)\/\d{2,4}/)).filter(Boolean);
+  dialog('CSV-Datei importieren', `<p class="ganz leise">${z.length - 1} Zeilen gefunden. Prüfe, welche Spalte wofür steht.</p>` +
+    Object.entries(CSVF).map(([n, [l, re]]) => wahl(l, n, o, rate(re), n === 'date' ? 'required' : '')).join('') +
+    wahl('Kanal, falls keine Spalte', 'std', S.channels.map(c => [c.id, c.name])) +
+    (teile.length ? wahl('Datum mit Schrägstrich', 'art', [['mt', 'Monat/Tag/Jahr'], ['tm', 'Tag/Monat/Jahr']], teile.some(m => +m[1] > 12) ? 'tm' : 'mt') : '') +
+    `<div class="ganz scroll"><table><thead><tr>${k.slice(0, 6).map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${z.slice(1, 4).map(r => `<tr>${r.slice(0, 6).map(c => `<td>${esc(c.slice(0, 40))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
+    w => csvUebernehmen(z.slice(1), w), {knopf: 'Importieren'});
+}
+function csvUebernehmen(zeilen, w) {
+  let neuN = 0, akt = 0, aus = 0; const g = (r, n) => w[n] === '' || w[n] == null ? '' : (r[w[n]] ?? '').trim();
+  for (const r of zeilen) {
+    const d = csvDatum(g(r, 'date'), w.art), m = Object.fromEntries(Object.keys(WERTE).map(n => [n, csvZahl(g(r, n))]));
+    if (!d || Object.values(m).every(v => v === null)) { aus++; continue; }
+    const kn = g(r, 'channel').toLowerCase(), c = (kn && S.channels.find(c => c.name.toLowerCase() === kn || c.short.toLowerCase() === kn)?.id) || (kn ? '' : w.std);
+    if (!c) { aus++; continue; }
+    const title = (g(r, 'title').split('\n')[0] || `Beitrag vom ${fmt(d.date)}`).slice(0, 200), fo = g(r, 'format');
+    let p = S.posts.find(p => p.date === d.date && p.title.toLowerCase() === title.toLowerCase());
+    if (p) akt++; else { neuN++; p = leererPost({title, ...d, status: 'live', project: ui.projekt, format: fo, checklist: []}); S.posts.push(p); }
+    p.status = 'live'; if (!p.channels.includes(c)) p.channels.push(c);
+    p.metrics[c] = {...Object.fromEntries(Object.keys(WERTE).map(n => [n, null])), ...p.metrics[c], ...Object.fromEntries(Object.entries(m).filter(([, v]) => v !== null))};
+    if (fo && !S.formats.includes(fo)) S.formats.push(fo.slice(0, 40));
+  }
+  melde(`${neuN} Beiträge neu, ${akt} aktualisiert${aus ? `, ${aus} Zeilen ausgelassen (Datum, Kanal oder Zahlen nicht erkannt)` : ''}.`, null, 15000);
+}
+
+/* ========== Formulare ========== */
+function fTermin(o = {}) {
+  const d = {title: '', kind: 'termin', date: heute(), start: '09:00', end: '10:00', project: ui.projekt, task: '', remind: '', note: '', ...o};
+  const offen = S.tasks.filter(t => !t.done || t.id === d.task);
+  dialog(o.id ? 'Termin bearbeiten' : 'Neuer Termin', `
+    <fieldset class="ganz"><legend>Art</legend><div class="chips">${[['termin', 'Termin'], ['fokus', 'Fokuszeit']].map(([k, n]) => `<label class="chip"><input type="radio" name="kind" value="${k}"${d.kind === k ? ' checked' : ''}>${n}</label>`).join('')}</div></fieldset>
+    ${feld('Titel', 'title', d.title, 'required maxlength="300" autofocus', 1)}${feld('Datum', 'date', d.date, 'type="date" required')}
+    <div class="reihe" style="flex-wrap:nowrap">${feld('Von', 'start', d.start, 'type="time" required')}${feld('Bis', 'end', d.end, 'type="time" required')}</div>
+    ${wahlProjekt(d.project)}${wahl('Aufgabe dazu', 'task', [['', 'Keine'], ...offen.map(t => [t.id, t.title])], d.task)}
+    ${wahl('Erinnerung', 'remind', Object.entries(VORLAUF).sort((a, b) => a[0] === '' ? -1 : b[0] === '' ? 1 : a[0] - b[0]), d.remind)}${lang('Notiz', 'note', d.note, 3)}`,
+  (w, f) => { const e = f.elements.end; if (w.end <= w.start) { e.setCustomValidity('Das Ende muss nach dem Beginn am selben Tag liegen.'); e.reportValidity(); e.oninput = f.elements.start.oninput = () => e.setCustomValidity(''); return false; } setze('events', o.id, w); },
+  {loeschen: o.id && (() => loesche('events', o.id, 'Termin')), extra: o.id ? `<button type="button" class="btn text" data-act="ics" data-k="events" data-id="${o.id}">In meinen Kalender</button>` : ''});
+}
+function fAufgabe(o = {}) {
+  const d = {title: '', due: '', prio: false, project: ui.projekt, repeat: '', remindAt: '', note: '', ...o};
+  dialog(o.id ? 'Aufgabe bearbeiten' : 'Neue Aufgabe', `${feld('Aufgabe', 'title', d.title, 'required maxlength="300" autofocus', 1)}${feld('Fällig am', 'due', d.due, 'type="date"')}${wahlProjekt(d.project)}
+    ${feld('Erinnern am', 'remindAt', d.remindAt, 'type="datetime-local"')}${wahl('Wiederholen', 'repeat', Object.entries(WDH), d.repeat)}
+    <label class="check ganz"><input type="checkbox" name="prio"${d.prio ? ' checked' : ''}>Wichtig</label>${lang('Notiz', 'note', d.note, 3)}`,
+  w => { w.prio = !!w.prio; w.remindAt = w.remindAt.slice(0, 16); setze('tasks', o.id, o.id ? w : {...w, done: false, doneAt: ''}); },
+  {loeschen: o.id && (() => loesche('tasks', o.id, 'Aufgabe')), extra: o.id && o.remindAt ? `<button type="button" class="btn text" data-act="ics" data-k="tasks" data-id="${o.id}">In meinen Kalender</button>` : ''});
+}
+function fErinnerung(o = {}) {
+  const bald = new Date(Date.now() + 36e5); bald.setMinutes(0);
+  dialog(o.id ? 'Erinnerung bearbeiten' : 'Neue Erinnerung', `${feld('Woran?', 'title', o.title, 'required maxlength="300" autofocus', 1)}${feld('Wann?', 'at', o.at || isoZeit(bald), 'type="datetime-local" required')}${wahlProjekt(o.project ?? ui.projekt)}`,
+  w => { w.at = w.at.slice(0, 16); setze('reminders', o.id, {...w, done: false}); }, {loeschen: o.id && (() => loesche('reminders', o.id, 'Erinnerung')), extra: o.id ? `<button type="button" class="btn text" data-act="ics" data-k="reminders" data-id="${o.id}">In meinen Kalender</button>` : ''});
+}
+const leererPost = (o = {}) => ({id: uid(), title: '', format: '', text: '', date: '', time: '', status: 'idee', project: ui.projekt, channels: [], topic: '', url: '', source: '', metrics: {},
+  checklist: ['Text schreiben', 'Bild oder Video', 'Link prüfen'].map(t => ({t, d: false})), ...o});
+const checkZeile = (c = {t: '', d: false}) => `<div class="check"><input type="checkbox" class="cd" aria-label="Erledigt"${c.d ? ' checked' : ''}><input class="ct" value="${esc(c.t)}" aria-label="Punkt" maxlength="200"><button type="button" class="mini" data-act="cweg" aria-label="Punkt entfernen">✕</button></div>`;
+function fPost(o, istNeu) {
+  const ch = S.channels.filter(c => !c.hidden || o.channels.includes(c.id)), sel = o.channels;
+  dialog(istNeu ? 'Neuer Beitrag' : 'Beitrag bearbeiten', `${feld('Thema', 'title', o.title, 'required maxlength="300" autofocus', 1)}
+    <fieldset class="ganz"><legend>Kanäle</legend><div class="chips">${ch.map(c => `<label class="chip"><input type="checkbox" name="ch" value="${c.id}"${sel.includes(c.id) ? ' checked' : ''}>${esc(c.name)}</label>`).join('')}</div></fieldset>
+    ${wahlProjekt(o.project)}${wahl('Status', 'status', Object.entries(STATUS), o.status)}
+    ${feld('Datum', 'date', o.date, 'type="date"')}${feld('Uhrzeit', 'time', o.time, 'type="time"')}
+    ${wahl('Format', 'format', [['', 'Offen'], ...[...new Set([...S.formats, o.format])].filter(Boolean).map(f => [f, f])], o.format)}${wahl('Themenbereich', 'topic', [['', 'Offen'], ...S.topics.map(t => [t.id, t.name])], o.topic)}
+    ${lang('Text', 'text', o.text, 6)}
+    <fieldset class="ganz"><legend>Checkliste</legend><div id="cl">${o.checklist.map(checkZeile).join('')}</div><button type="button" class="btn text eng" data-act="cneu">+ Punkt</button></fieldset>
+    ${feld('Link zum Beitrag', 'url', o.url, 'type="url" placeholder="https://" pattern="https?://.*"', 1)}
+    <fieldset class="ganz" id="zahlen"><legend>Zahlen</legend>${S.channels.map(c => `<div data-zk="${c.id}" style="margin-bottom:12px"><h3>${esc(c.name)}</h3><div class="werte">${Object.entries(WERTE).map(([k, n]) => `<label>${n}<input type="number" min="0" step="1" inputmode="numeric" data-m="${k}" value="${o.metrics[c.id]?.[k] ?? ''}"></label>`).join('')}</div></div>`).join('')}<p class="leise klein" id="zleer">Wähle zuerst einen Kanal.</p></fieldset>`,
+  (w, f) => {
+    const metrics = {...o.metrics};
+    $$('[data-zk]', f).forEach(z => { const m = Object.fromEntries($$('[data-m]', z).map(i => [i.dataset.m, i.value === '' ? null : Math.round(+i.value)])); if (Object.values(m).some(v => v !== null)) metrics[z.dataset.zk] = m; else delete metrics[z.dataset.zk]; });
+    const neuW = {...o, ...w, channels: $$('[name=ch]:checked', f).map(i => i.value), metrics, checklist: $$('.check', $('#cl')).map(z => ({t: $('.ct', z).value.trim(), d: $('.cd', z).checked})).filter(c => c.t)};
+    delete neuW.ch;
+    if (w.status !== 'idee' && !w.date) { const e = f.elements.date; e.setCustomValidity('Ab dem Status Entwurf braucht der Beitrag ein Datum.'); e.reportValidity(); e.oninput = f.elements.status.onchange = () => { e.setCustomValidity(''); zahlenZeigen(); }; return false; }
+    const i = S.posts.findIndex(p => p.id === o.id); if (i < 0) S.posts.push(neuW); else S.posts[i] = neuW;
+  }, {loeschen: !istNeu && (() => loesche('posts', o.id, 'Beitrag'))});
+  zahlenZeigen(); dlg.querySelector('form').addEventListener('change', zahlenZeigen);
+}
+function zahlenZeigen() {
+  const f = $('#dform'), z = $('#zahlen'); if (!z) return;
+  z.hidden = f.elements.status.value !== 'live'; const an = $$('[name=ch]:checked', f).map(i => i.value);
+  $$('[data-zk]', z).forEach(e => e.hidden = !an.includes(e.dataset.zk)); $('#zleer').hidden = an.length > 0;
+}
+function fRival(o = {}) {
+  dialog(o.id ? 'Notiz bearbeiten' : 'Neue Wettbewerber-Notiz', `${feld('Name oder Profil', 'name', o.name, 'required maxlength="120" autofocus', 1)}${wahl('Kanal', 'channel', [['', 'Offen'], ...S.channels.map(c => [c.id, c.name])], o.channel)}${wahl('Einschätzung', 'verdict', Object.entries(URTEIL), o.verdict || 'beobachten')}
+    ${feld('Link', 'url', o.url, 'type="url" placeholder="https://" pattern="https?://.*"', 1)}${lang('Was fällt auf?', 'note', o.note)}`,
+  w => setze('rivals', o.id, o.id ? w : {...w, date: heute()}), {loeschen: o.id && (() => loesche('rivals', o.id, 'Notiz'))});
+}
+function fProjekt(o = {}) {
+  dialog(o.id ? 'Projekt bearbeiten' : 'Neues Projekt', `${feld('Name', 'name', o.name, 'required maxlength="80" autofocus')}${feld('Farbe', 'color', o.color || FARBEN[S.projects.length % FARBEN.length], 'type="color"')}`, w => setze('projects', o.id, w),
+  {loeschen: o.id && (async () => { if (!await frage('Projekt löschen?', 'Notizen, Aufgaben, Termine und Beiträge bleiben erhalten und stehen danach ohne Projekt da.', 'Löschen')) return;
+    for (const k of ['notes', 'tasks', 'events', 'posts', 'reminders']) S[k].forEach(x => { if (x.project === o.id) x.project = ''; });
+    S.projects = S.projects.filter(p => p.id !== o.id); if (ui.projekt === o.id) ui.projekt = ''; aendern(); })});
+}
+function fKanal(o = {}) {
+  dialog(o.id ? 'Kanal bearbeiten' : 'Neuer Kanal', `${feld('Name', 'name', o.name, 'required maxlength="40" autofocus')}${feld('Kürzel', 'short', o.short, 'required maxlength="4"')}${feld('Farbe', 'color', o.color || '#7B7377', 'type="color"')}<label class="check" style="align-self:end"><input type="checkbox" name="hidden"${o.hidden ? ' checked' : ''}>Ausblenden</label>`,
+  w => { w.hidden = !!w.hidden; setze('channels', o.id, w); if (w.hidden && ui.kanal === o.id) ui.kanal = ''; },
+  {loeschen: o.id && (() => { if (S.posts.some(p => p.channels.includes(o.id)) || S.followers.some(f => f.channel === o.id)) return melde('Der Kanal wird noch verwendet. Blende ihn stattdessen aus.'); loesche('channels', o.id, 'Kanal'); if (ui.kanal === o.id) ui.kanal = ''; if (ui.ikanal === o.id) ui.ikanal = ''; zeigen(); })});
+}
+function fFollower() {
+  dialog('Followerzahl eintragen', `${wahl('Kanal', 'channel', S.channels.filter(c => !c.hidden).map(c => [c.id, c.name]))}${feld('Datum', 'date', heute(), 'type="date" required')}${feld('Follower', 'count', '', 'type="number" min="0" step="1" required autofocus')}`,
+  w => { const a = S.followers.find(f => f.channel === w.channel && f.date === w.date); if (a) a.count = +w.count; else S.followers.push({id: uid(), ...w, count: +w.count}); });
+}
+
+/* ========== Ansichten ========== */
+const kopf = (t, mehr = '') => `<div class="kopf"><h1>${t}</h1>${mehr}<label><span class="sr">Nach Projekt filtern</span><select id="pfilter">${opt([['', 'Alle Projekte'], ...S.projects.map(p => [p.id, p.name])], ui.projekt)}</select></label><button class="btn" data-act="projektneu">+ Projekt</button></div>`;
+const ptag = id => projekt(id) ? `<span class="tag"><i class="punkt" style="--f:${farbe(id)}"></i>${esc(projekt(id).name)}</span>` : '';
+const kurz = p => p.channels.map(c => kanal(c)?.short).filter(Boolean).join(' · ');
+const um = (act, o, v, l) => `<div class="um" role="group" aria-label="${l}">${o.map(([k, n]) => `<button data-act="${act}" data-id="${k}" aria-pressed="${k === v}">${n}</button>`).join('')}</div>`;
+const aufgabeZeile = t => `<li class="zeile${t.done ? ' fertig' : ''}"><input type="checkbox" data-act="haken" data-id="${t.id}"${t.done ? ' checked' : ''} aria-label="${esc(t.title)} erledigt"><div class="haupttext"><button class="link" data-act="aufgabe" data-id="${t.id}">${esc(t.title)}</button></div>
+  ${t.prio && !t.done ? '<span class="tag rot">Wichtig</span>' : ''}${t.repeat ? `<span class="tag">${WDH[t.repeat]}</span>` : ''}${ptag(t.project)}${t.due && !t.done ? `<span class="klein ${t.due < heute() ? '' : 'leise'}"${t.due < heute() ? ' style="color:var(--rot)"' : ''}>${relativ(t.due)}</span>` : ''}</li>`;
+const erinnerungZeile = r => `<li class="zeile"><input type="checkbox" data-act="rhaken" data-id="${r.id}" aria-label="${esc(r.title)} erledigt"><div class="haupttext"><button class="link" data-act="erinnerung" data-id="${r.id}">${esc(r.title)}</button></div><span class="klein leise">${relativ(r.at.slice(0, 10))}, ${r.at.slice(11)}</span></li>`;
+const postKnopf = (p, ohneDatum) => `<a role="button" href="#inhalt" class="post ${p.status}" draggable="true" data-act="post" data-id="${p.id}" style="--f:${farbe(p.project)}"><span class="sr">${STATUS[p.status]}: </span><b>${p.status === 'live' ? '✓ ' : ''}${esc(p.title)}</b><span>${esc([p.format, kurz(p)].filter(Boolean).join(', ')) || (ohneDatum ? 'Idee' : '&nbsp;')}</span></a>`;
+const terminKnopf = (e, stil = '') => `<button class="termin ${e.kind}" style="--f:${farbe(e.project)};${stil}" data-act="termin" data-id="${e.id}">${e.start} ${esc(e.title)}</button>`;
+const nachZeit = (a, b) => (a.start || a.time || '').localeCompare(b.start || b.time || '');
+const offeneAufgaben = () => S.tasks.filter(t => !t.done && passt(t)).sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || b.prio - a.prio);
+
+const V = {
+  heute() {
+    const h = heute(), leer = !['notes', 'tasks', 'events', 'posts', 'reminders', 'projects'].some(k => S[k].length);
+    const ev = S.events.filter(e => e.date === h && passt(e)).sort(nachZeit), au = offeneAufgaben().filter(t => t.due && t.due <= h);
+    const be = S.posts.filter(p => p.date >= h && p.status !== 'live' && passt(p)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(0, 5);
+    const er = S.reminders.filter(r => !r.done && r.at.slice(0, 10) <= h && passt(r)).sort((a, b) => a.at.localeCompare(b.at));
+    const alt = S.settings.lastBackup || S.settings.since, tage = Math.round((tagVon(h) - tagVon(alt)) / 864e5);
+    return kopf(fmtLang(h)) +
+      (ladefehler ? `<div class="hinweis"><p>Die gespeicherten Daten waren nicht lesbar. Lies unter Einstellungen deine letzte Sicherung ein.</p></div>` : '') +
+      (S.settings.demo ? `<div class="hinweis"><p>Du siehst gerade Beispieldaten.</p><button class="btn haupt" data-act="leeren">Leeren und loslegen</button></div>` : '') +
+      (leer ? `<div class="hinweis"><p><b>Willkommen.</b> Lege zuerst ein Projekt an oder sieh dir das Tool mit Beispieldaten an.</p><button class="btn haupt" data-act="projektneu">Projekt anlegen</button><button class="btn" data-act="demo">Beispieldaten ansehen</button></div>` : '') +
+      (!leer && !S.settings.demo && tage >= 7 ? `<div class="hinweis"><p>${S.settings.lastBackup ? `Deine letzte Sicherung ist ${tage} Tage alt.` : 'Du hast noch keine Sicherung.'} Deine Daten liegen nur in diesem Browser.</p><button class="btn haupt" data-act="export">Jetzt sichern</button></div>` : '') +
+      `<div class="raster">
+      <section class="karte"><div class="reihe zwischen"><h2>Termine und Fokuszeit</h2><button class="btn text eng" data-act="terminneu" data-d="${h}">+ Termin</button></div><div class="ablage">${ev.map(e => `<button class="termin ${e.kind}" style="--f:${farbe(e.project)};padding:9px 12px;font-size:.92rem" data-act="termin" data-id="${e.id}">${e.start} bis ${e.end} &nbsp;${e.kind === 'fokus' ? 'Fokus: ' : ''}${esc(e.title)}</button>`).join('') || '<p class="leer">Heute ist nichts eingetragen.</p>'}</div></section>
+      <section class="karte"><div class="reihe zwischen"><h2>Aufgaben</h2><button class="btn text eng" data-act="aufgabeneu" data-d="${h}">+ Aufgabe</button></div><ul>${au.map(aufgabeZeile).join('') || '<li class="leer">Für heute ist alles erledigt.</li>'}</ul></section>
+      <section class="karte"><div class="reihe zwischen"><h2>Nächste Beiträge</h2><button class="btn text eng" data-act="postneu">+ Beitrag</button></div><ul>${be.map(p => `<li class="zeile"><i class="punkt" style="--f:${farbe(p.project)}"></i><div class="haupttext"><button class="link" data-act="post" data-id="${p.id}">${esc(p.title)}</button><div class="klein leise">${relativ(p.date)}${kurz(p) ? ', ' + esc(kurz(p)) : ''}</div></div><span class="tag">${STATUS[p.status]}</span></li>`).join('') || '<li class="leer">Noch nichts geplant.</li>'}</ul></section>
+      <section class="karte"><div class="reihe zwischen"><h2>Erinnerungen</h2><button class="btn text eng" data-act="erinnerungneu">+ Erinnerung</button></div><ul>${er.map(erinnerungZeile).join('') || '<li class="leer">Keine Erinnerung für heute.</li>'}</ul></section></div>`;
+  },
+  notizen() {
+    const q = ui.suche.toLowerCase(), kinder = p => S.folders.filter(f => f.parent === p).sort((a, b) => a.name.localeCompare(b.name));
+    const unter = id => [id, ...kinder(id).flatMap(f => unter(f.id))], drin = ui.ordner && new Set(unter(ui.ordner));
+    const baum = (p, t) => kinder(p).map(f => `<div class="ordner${ui.ordner === f.id ? ' an' : ''}" style="margin-left:${Math.min(t, 5) * 14}px"><button data-act="ordner" data-id="${f.id}" aria-pressed="${ui.ordner === f.id}">${esc(f.name)}</button><button class="mini" data-act="ordnerbearb" data-id="${f.id}" aria-label="Ordner ${esc(f.name)} bearbeiten">⋯</button></div>${baum(f.id, t + 1)}`).join('');
+    const l = S.notes.filter(n => passt(n) && (!drin || drin.has(n.folder)) && (!q || (n.title + ' ' + n.body).toLowerCase().includes(q))).sort((a, b) => b.updated - a.updated), n = finde('notes', ui.notiz);
+    return kopf('Notizen', `<button class="btn haupt" data-act="notizneu">+ Notiz</button>`) + `<div class="notizen">
+      <div><h2 style="margin:0 8px 8px">Ordner</h2><div class="ordner${ui.ordner ? '' : ' an'}"><button data-act="ordner" data-id="" aria-pressed="${!ui.ordner}">Alle Notizen</button></div>${baum('', 0)}<button class="btn text eng" style="margin-top:8px" data-act="ordnerneu">+ Neuer Ordner</button></div>
+      <div><input type="search" id="suche" aria-label="Notizen durchsuchen" placeholder="Notizen durchsuchen" value="${esc(ui.suche)}" style="margin-bottom:10px"><div id="nliste">${notizListe(l)}</div></div>
+      <div class="editor">${n ? `<input class="titel" id="ntitel" aria-label="Titel der Notiz" placeholder="Titel" maxlength="300" value="${esc(n.title)}">
+        <div class="reihe"><select id="nordner" aria-label="Ordner" style="width:auto;max-width:190px">${opt([['', 'Kein Ordner'], ...S.folders.map(f => [f.id, f.name])], n.folder)}</select><select id="nprojekt" aria-label="Projekt der Notiz" style="width:auto;max-width:190px">${opt([['', 'Ohne Projekt'], ...S.projects.map(p => [p.id, p.name])], n.project)}</select></div>
+        <textarea id="ntext" aria-label="Text der Notiz" placeholder="Schreib los. Alles wird automatisch gespeichert.">${esc(n.body)}</textarea>
+        <div class="reihe"><button class="btn eng" data-act="nzuaufgabe">Zur Aufgabe machen</button><button class="btn eng" data-act="nzupost">Zum Beitrag machen</button><button class="btn text eng" data-act="notizweg">Löschen</button></div>` : '<p class="leer">Wähle eine Notiz aus oder lege eine neue an.</p>'}</div></div>`;
+  },
+  aufgaben() {
+    const h = heute(), a = offeneAufgaben(), g = [['Überfällig', a.filter(t => t.due && t.due < h)], ['Heute', a.filter(t => t.due === h)], ['Demnächst', a.filter(t => t.due > h)], ['Ohne Datum', a.filter(t => !t.due)]];
+    const f = S.tasks.filter(t => t.done && passt(t)).sort((a, b) => b.doneAt.localeCompare(a.doneAt)).slice(0, 100), r = S.reminders.filter(r => !r.done && passt(r)).sort((a, b) => a.at.localeCompare(b.at));
+    return kopf('Aufgaben', `<button class="btn haupt" data-act="aufgabeneu">+ Aufgabe</button>`) + `<div class="planung" style="grid-template-columns:${innerWidth > 1080 ? 'minmax(0,1fr) 340px' : '1fr'}"><div>
+      <form id="schnell" class="reihe" style="flex-wrap:nowrap;margin-bottom:18px"><input name="t" aria-label="Neue Aufgabe" placeholder="Neue Aufgabe eintippen und Enter drücken" maxlength="300" required><button class="btn">Hinzufügen</button></form>
+      ${g.filter(x => x[1].length).map(([n, l]) => `<section style="margin-bottom:22px"><h2>${n}</h2><ul>${l.map(aufgabeZeile).join('')}</ul></section>`).join('') || '<p class="leer">Keine offenen Aufgaben.</p>'}
+      ${f.length ? `<details><summary class="leise">Erledigt (${f.length})</summary><ul>${f.map(aufgabeZeile).join('')}</ul></details>` : ''}</div>
+      <section class="karte" style="align-self:start"><div class="reihe zwischen"><h2>Erinnerungen</h2><button class="btn text eng" data-act="erinnerungneu">+ Erinnerung</button></div><ul>${r.map(erinnerungZeile).join('') || '<li class="leer">Keine offenen Erinnerungen.</li>'}</ul>
+      <p class="klein leise" style="margin-top:12px">Hier erinnert dich das Tool nur, solange es geöffnet ist. Für alles andere übergib die Einträge an deinen Kalender.</p><button class="btn eng" style="margin-top:8px" data-act="icsalle">Kalenderdatei laden</button></section></div>`;
+  },
+  kalender() {
+    const w = ui.kal === 'woche', mo = montag(ui.tag), ti = w ? `${fmt(mo)} bis ${fmt(plusTage(mo, 6), {day: 'numeric', month: 'short', year: 'numeric'})}` : fmtMonat(ui.tag.slice(0, 7));
+    return kopf('Kalender', `<button class="btn haupt" data-act="terminneu">+ Termin</button><button class="btn" data-act="fokusneu">+ Fokuszeit</button>`) +
+      `<div class="reihe" style="margin-bottom:14px"><button class="btn eng" data-act="kalgeh" data-id="-1" aria-label="Zurück">‹</button><button class="btn eng" data-act="kalgeh" data-id="0">Heute</button><button class="btn eng" data-act="kalgeh" data-id="1" aria-label="Weiter">›</button><h2 style="margin:0 auto 0 8px">${ti}</h2>${um('kalart', [['woche', 'Woche'], ['monat', 'Monat']], ui.kal, 'Ansicht')}</div>` + (w ? woche(mo) :
+      monatsraster(ui.tag.slice(0, 7), 'terminneu', 'Termin', d => S.events.filter(e => e.date === d && passt(e)).sort(nachZeit).map(e => terminKnopf(e)).join('') + extras(d)));
+  },
+  inhalt() {
+    const ps = S.posts.filter(p => passt(p) && (!ui.kanal || p.channels.includes(ui.kanal))), ohne = ps.filter(p => !p.date);
+    const oben = kopf('Inhaltsplan', `<button class="btn haupt" data-act="postneu">+ Beitrag</button>`) + `<div class="chips" role="group" aria-label="Nach Kanal filtern" style="margin-bottom:16px">${[{id: '', name: 'Alle Kanäle'}, ...S.channels.filter(c => !c.hidden)].map(c => `<button class="chip" data-act="kanal" data-id="${c.id}" aria-pressed="${ui.kanal === c.id}">${c.id ? `<i class="punkt" style="--f:${c.color}"></i>` : ''}${esc(c.name)}</button>`).join('')}<button class="btn text eng" data-act="kanalneu">+ Kanal hinzufügen</button></div>
+      <div class="reihe" style="margin-bottom:14px"><button class="btn eng" data-act="mgeh" data-id="-1" aria-label="Voriger Monat">‹</button><button class="btn eng" data-act="mgeh" data-id="0">Heute</button><button class="btn eng" data-act="mgeh" data-id="1" aria-label="Nächster Monat">›</button><h2 style="margin:0 auto 0 8px">${fmtMonat(ui.monat)}</h2>${um('planart', [['monat', 'Monat'], ['status', 'Status']], ui.plan, 'Ansicht')}</div>`;
+    if (ui.plan === 'status') { const m = ps.filter(p => p.date.startsWith(ui.monat) || (!p.date && p.status === 'idee')).sort((a, b) => (a.date || '9').localeCompare(b.date || '9') || nachZeit(a, b));
+      return oben + `<div class="spalten">${Object.entries(STATUS).map(([k, n]) => { const l = m.filter(p => p.status === k); return `<section class="spalte" data-ziel="status" data-wert="${k}"><h2>${n} <span class="leise">${l.length}</span></h2>${l.map(p => (p.date ? `<span class="klein leise">${wtag(p.date)}, ${fmt(p.date)}</span>` : '') + postKnopf(p, 1)).join('')}</section>`; }).join('')}</div>`; }
+    return oben + `<div class="planung"><div>${monatsraster(ui.monat, 'postneu', 'Beitrag', d => ps.filter(p => p.date === d).sort(nachZeit).map(p => postKnopf(p)).join(''), 1)}
+      <div class="legende"><span><i style="border-style:dashed"></i>Idee</span><span><i></i>Entwurf</span><span><i style="background:#D9CFD2"></i>Fertig geplant</span><span>✓ Veröffentlicht</span><span>Farbe = Projekt</span></div></div>
+      <section class="karte ablage" data-ziel="date" data-wert=""><h2>Ideen ohne Datum</h2><p class="klein leise">Zieh eine Idee auf einen Tag oder öffne sie und trag ein Datum ein.</p>${ohne.map(p => postKnopf(p, 1)).join('') || '<p class="leer">Keine offenen Ideen.</p>'}</section></div>`;
+  },
+  insights, werkzeuge, einstellungen
+};
+const notizListe = l => l.map(n => `<button class="nkarte" data-act="notiz" data-id="${n.id}" aria-pressed="${n.id === ui.notiz}"><b>${esc(n.title || 'Ohne Titel')}</b><span class="klein leise">${[projekt(n.project)?.name, relativ(iso(new Date(n.updated)))].filter(Boolean).map(esc).join(', ')}</span></button>`).join('') || '<p class="leer">Keine Notizen gefunden.</p>';
+const extras = d => S.posts.filter(p => p.date === d && passt(p)).sort(nachZeit).map(p => postKnopf(p)).join('') + S.tasks.filter(t => t.due === d && !t.done && passt(t)).map(t => `<button class="termin aufgabe" data-act="aufgabe" data-id="${t.id}">☐ ${esc(t.title)}</button>`).join('');
+function monatsraster(m, act, was, inhalt, ziel) {
+  const von = montag(m + '-01'), ende = plusTage(plusMonate(m + '-01', 1), -1), n = Math.ceil((Math.round((tagVon(ende) - tagVon(von)) / 864e5) + 1) / 7) * 7;
+  return `<div class="wtag" aria-hidden="true">${WT.map(t => `<span>${t}</span>`).join('')}</div><div class="monat">${Array.from({length: n}, (_, i) => plusTage(von, i)).map(d => { const c = inhalt(d);
+    return `<div class="tag-zelle${d.startsWith(m) ? '' : ' aus'}${d === heute() ? ' heute' : ''}${c ? '' : ' leertag'}"${ziel ? ` data-ziel="date" data-wert="${d}"` : ''}><button class="tnr" data-act="${act}" data-d="${d}" aria-label="${fmtLang(d)}, ${was} hinzufügen"><span class="lang">${wtag(d)}, </span>${+d.slice(8)}<span class="lang">. ${fmt(d, {month: 'long'})}</span></button>${c}</div>`; }).join('')}</div>`;
+}
+function woche(mo) {
+  const tage = Array.from({length: 7}, (_, i) => plusTage(mo, i)), ev = S.events.filter(e => tage.includes(e.date) && passt(e));
+  const a = Math.min(7, ...ev.map(e => +e.start.slice(0, 2))), z = Math.max(20, ...ev.map(e => Math.ceil(min(e.end) / 60))), H = 48, std = Array.from({length: z - a}, (_, i) => a + i);
+  const spalte = d => { const l = ev.filter(e => e.date === d).sort((x, y) => nachZeit(x, y) || y.end.localeCompare(x.end)); let gr = [], ende = '', r = '';
+    const fertig = () => { const n = Math.max(...gr.map(g => g.s)) + 1; r += gr.map(({e, s}) => terminKnopf(e, `top:${(min(e.start) / 60 - a) * H}px;height:${Math.max(20, (min(e.end) - min(e.start)) / 60 * H - 2)}px;left:calc(${s / n * 100}% + 2px);width:calc(${100 / n}% - 4px)`)).join(''); };
+    for (const e of l) { if (gr.length && e.start >= ende) { fertig(); gr = []; ende = ''; } let s = 0; while (gr.some(g => g.s === s && g.e.end > e.start)) s++; gr.push({e, s}); if (e.end > ende) ende = e.end; }
+    if (gr.length) fertig(); return r; };
+  return `<div class="woche"><div class="wgitter"><div></div>${tage.map(d => `<div class="wkopf${d === heute() ? ' heute' : ''}"><b>${wtag(d)} ${+d.slice(8)}</b>${extras(d)}</div>`).join('')}
+    <div>${std.map(h => `<div class="wstd">${h} Uhr</div>`).join('')}</div>${tage.map(d => `<div class="wtagspalte">${std.map(h => `<button class="slot" tabindex="${h === 9 ? 0 : -1}" data-act="terminneu" data-d="${d}" data-h="${h}" aria-label="${fmtLang(d)}, ${h} Uhr, Termin hinzufügen"></button>`).join('')}${spalte(d)}</div>`).join('')}</div></div>`;
+}
+
+/* ---------- Insights ---------- */
+const GENUG = 5;
+function messwerte(filter = () => true, kan = '') {
+  return S.posts.filter(p => p.status === 'live' && filter(p)).flatMap(p => p.channels.filter(c => !kan || c === kan).map(c => { const m = p.metrics[c]; return m && {p, c, reach: m.reach || 0, inter: (m.likes || 0) + (m.comments || 0) + (m.shares || 0) + (m.saves || 0), clicks: m.clicks || 0, leads: m.leads || 0}; }).filter(Boolean));
+}
+const summe = (l, k) => l.reduce((a, x) => a + x[k], 0);
+const quote = l => { const r = l.filter(x => x.reach > 0), s = summe(r, 'reach'); return s ? summe(r, 'inter') / s : null; };
+function gruppen(l, fn, reihenfolge) {
+  const m = new Map(); for (const x of l.filter(x => x.reach > 0)) { const k = fn(x); if (k) (m.get(k) || m.set(k, []).get(k)).push(x); }
+  const g = [...m].map(([name, w]) => ({name, rate: quote(w), n: new Set(w.map(x => x.p.id)).size}));
+  return g.sort(reihenfolge ? (a, b) => reihenfolge.indexOf(a.name) - reihenfolge.indexOf(b.name) : (a, b) => b.rate - a.rate);
+}
+function balken(g) {
+  if (!g.length) return '<p class="leer">Noch keine Zahlen in diesem Zeitraum.</p>';
+  const max = Math.max(...g.map(x => x.rate), .0001), ok = g.filter(x => x.n >= GENUG), top = ok.length > 1 ? Math.max(...ok.map(x => x.rate)) : -1;
+  return g.map(x => `<div class="balken"><span>${esc(x.name)}</span><span class="bahn"><i class="${x.rate === top ? 'top' : ''}" style="width:${x.rate / max * 100}%"></i></span><span>${proz(x.rate)} <span class="leise klein">${x.n < GENUG ? `noch zu wenig Daten (${x.n} von ${GENUG})` : `${x.n} Beiträge`}</span></span></div>`).join('');
+}
+const tageszeit = t => !t ? '' : t < '05:00' || t >= '22:00' ? 'Nachts' : t < '11:00' ? 'Morgens' : t < '14:00' ? 'Mittags' : t < '18:00' ? 'Nachmittags' : 'Abends';
+function vorschlag(mess, plan, da) {
+  const f = gruppen(mess, x => x.p.format).filter(x => x.n >= GENUG), t = gruppen(mess, x => tagName(x.p.date)).filter(x => x.n >= GENUG);
+  if (f.length > 1 && f[0].rate > f.at(-1).rate * 1.15) return {t: `${f[0].name} öfter einsetzen, ${f.at(-1).name} seltener`, g: `${f[0].name} erreicht ${proz(f[0].rate)} Interaktionsrate, ${f.at(-1).name} ${proz(f.at(-1).rate)}.`, format: f[0].name};
+  if (t.length > 1 && t[0].rate > t.at(-1).rate * 1.15) return {t: `Wichtige Beiträge auf ${t[0].name} legen`, g: `Dort liegt die Interaktionsrate bei ${proz(t[0].rate)}, am ${t.at(-1).name} bei ${proz(t.at(-1).rate)}.`};
+  if (plan >= GENUG && da / plan < .7) return {t: 'Weniger planen, dafür alles veröffentlichen', g: `Von ${plan} geplanten Beiträgen sind ${da} veröffentlicht.`};
+  return {t: 'Noch zu wenig Daten für eine Empfehlung', g: `Nötig sind mindestens ${GENUG} veröffentlichte Beiträge mit Zahlen je Format, in zwei Formaten mit klarem Unterschied.`};
+}
+const tagName = d => fmt(d, {weekday: 'long'}), TAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+function insights() {
+  const h = heute(), von = ui.zeitraum === 'alle' ? '0000' : plusMonate(h.slice(0, 8) + '01', 1 - ui.zeitraum), drin = p => p.date >= von && p.date <= h && passt(p) && (!ui.ikanal || p.channels.includes(ui.ikanal));
+  const mess = messwerte(drin, ui.ikanal), q = quote(mess), plan = S.posts.filter(p => drin(p) && p.status !== 'idee'), live = plan.filter(p => p.status === 'live');
+  const fehlt = live.filter(p => p.channels.some(c => (!ui.ikanal || c === ui.ikanal) && p.metrics[c]?.reach == null)).sort((a, b) => b.date.localeCompare(a.date));
+  const v = vorschlag(mess, plan.length, live.length); insights.v = v;
+  const jePost = [...new Set(mess.filter(x => x.reach > 0).map(x => x.p))].map(p => ({p, r: quote(mess.filter(x => x.p === p))})).sort((a, b) => b.r - a.r);
+  const rang = l => `<ul>${l.map(x => `<li class="zeile"><div class="haupttext"><button class="link" data-act="post" data-id="${x.p.id}">${esc(x.p.title)}</button><div class="klein leise">${fmt(x.p.date)}${x.p.format ? ', ' + esc(x.p.format) : ''}</div></div><b>${proz(x.r)}</b></li>`).join('')}</ul>`;
+  const proj = [...S.projects, {id: '', name: 'Ohne Projekt', color: '#94808A'}].map(p => ({p, g: plan.filter(x => x.project === p.id), m: mess.filter(x => x.p.project === p.id)})).filter(x => x.g.length);
+  const mitThema = live.filter(p => S.topics.some(t => t.id === p.topic)), fk = S.channels.filter(c => (!ui.ikanal || c.id === ui.ikanal)).map(c => ({c, l: S.followers.filter(f => f.channel === c.id && f.date >= von).sort((a, b) => a.date.localeCompare(b.date))})).filter(x => x.l.length);
+  return kopf('Insights') + `<div class="reihe zwischen" style="margin-bottom:18px"><div class="reihe">${um('zeitraum', [['1', 'Dieser Monat'], ['3', '3 Monate'], ['12', '12 Monate'], ['alle', 'Alles']], ui.zeitraum, 'Zeitraum')}<select id="ikanal" aria-label="Kanal" style="width:auto">${opt([['', 'Alle Kanäle'], ...S.channels.map(c => [c.id, c.name])], ui.ikanal)}</select></div>
+    <div class="reihe"><button class="btn" data-act="follower">Follower eintragen</button><label class="btn" style="cursor:pointer">CSV importieren<input type="file" id="csv" class="sr" accept=".csv,.tsv,.txt,text/csv"></label></div></div>
+  <div class="raster drei">
+    <div class="karte"><p class="leise klein">Reichweite</p><p class="zahl">${nr(summe(mess, 'reach'))}</p></div><div class="karte"><p class="leise klein">Interaktionsrate</p><p class="zahl">${q === null ? 'Offen' : proz(q)}</p></div><div class="karte"><p class="leise klein">Veröffentlicht vom Plan</p><p class="zahl">${live.length} von ${plan.length}</p></div>
+    <section class="karte vorschlag breit"><h2 style="margin-bottom:4px">Vorschlag: ${esc(v.t)}</h2><p class="leise">${esc(v.g)}</p>${v.format ? `<button class="btn eng" style="margin-top:10px" data-act="vorschlag">Zwei Ideen dazu anlegen</button>` : ''}</section></div>
+  ${fehlt.length ? `<section class="karte" style="margin-top:18px"><h2>Zahlen fehlen noch</h2><div class="chips">${fehlt.slice(0, 8).map(p => `<button class="chip" data-act="post" data-id="${p.id}" data-zahlen="1">${esc(p.title.slice(0, 40))}, ${fmt(p.date)}</button>`).join('')}${fehlt.length > 8 ? `<span class="leise">und ${fehlt.length - 8} weitere</span>` : ''}</div></section>` : ''}
+  <div class="raster" style="margin-top:18px">
+    <section class="karte"><h2>Welches Format kommt an?</h2>${balken(gruppen(mess, x => x.p.format))}</section>
+    <section class="karte"><h2>Welches Thema kommt an?</h2>${balken(gruppen(mess, x => S.topics.find(t => t.id === x.p.topic)?.name))}</section>
+    <section class="karte"><h2>Welcher Wochentag läuft gut?</h2>${balken(gruppen(mess, x => tagName(x.p.date), TAGE))}</section>
+    <section class="karte"><h2>Welche Tageszeit läuft gut?</h2>${balken(gruppen(mess, x => tageszeit(x.p.time), ['Morgens', 'Mittags', 'Nachmittags', 'Abends', 'Nachts']))}</section>
+    <section class="karte"><h2>Plan und Ergebnis je Projekt</h2>${proj.length ? `<div class="scroll"><table><thead><tr><th scope="col">Projekt</th><th scope="col">Veröffentlicht</th><th scope="col">Klicks</th><th scope="col">Anfragen</th></tr></thead><tbody>${proj.map(x => `<tr><td><i class="punkt" style="--f:${x.p.color}"></i> ${esc(x.p.name)}</td><td>${x.g.filter(p => p.status === 'live').length} von ${x.g.length}</td><td>${nr(summe(x.m, 'clicks'))}</td><td>${nr(summe(x.m, 'leads'))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="leer">Noch keine Beiträge in diesem Zeitraum.</p>'}</section>
+    <section class="karte"><h2>Stimmt der Themenmix?</h2>${mitThema.length ? S.topics.map(t => { const a = mitThema.filter(p => p.topic === t.id).length / mitThema.length * 100; return `<div class="balken"><span>${esc(t.name)}</span><span class="bahn"><i class="top" style="width:${a}%"></i><u style="left:${t.target}%"></u></span><span>${Math.round(a)} % <span class="leise klein">Ziel ${t.target} %</span></span></div>`; }).join('') + '<p class="klein leise">Der Strich zeigt dein Ziel aus den Einstellungen.</p>' : '<p class="leer">Gib Beiträgen einen Themenbereich, um den Mix zu sehen.</p>'}</section>
+    <section class="karte breit"><h2>Wachsen die Kanäle?</h2><div class="raster drei">${fk.map(({c, l}) => { const d = l.at(-1).count - l[0].count; return `<div><h3>${esc(c.name)}</h3><p class="zahl">${nr(l.at(-1).count)}</p><p class="klein leise">${l.length > 1 ? `${d >= 0 ? '+' : ''}${nr(d)} seit ${fmt(l[0].date)}` : `Stand ${fmt(l[0].date)}`}</p>${linie(l, c.name)}</div>`; }).join('') || '<p class="leer breit">Trag einmal pro Woche deine Followerzahlen ein, dann siehst du hier den Verlauf.</p>'}</div></section>
+    ${jePost.length > 1 ? `<section class="karte"><h2>Stärkste Beiträge</h2>${rang(jePost.slice(0, 3))}</section><section class="karte"><h2>Schwächste Beiträge</h2>${rang(jePost.slice(3).slice(-3).reverse()) /* nie dieselben wie oben */}${jePost.length < 4 ? '<p class="leer">Erscheint ab vier Beiträgen mit Zahlen.</p>' : ''}</section>` : ''}
+  </div><p class="klein leise" style="margin-top:16px">Interaktionsrate = Likes, Kommentare, Geteilt und Gespeichert geteilt durch Reichweite. Unter ${GENUG} Beiträgen je Gruppe gibt es keine Empfehlung.</p>`;
+}
+function linie(l, name) {
+  if (l.length < 2) return ''; const t = l.map(f => +tagVon(f.date)), c = l.map(f => f.count), a = Math.min(...c), s = Math.max(...c) - a || 1;
+  const P = l.map((f, i) => [4 + (t[i] - t[0]) / (t.at(-1) - t[0]) * 232, 46 - (f.count - a) / s * 38]);
+  return `<svg viewBox="0 0 240 52" width="100%" style="max-width:260px;margin-top:6px" role="img" aria-label="Verlauf ${esc(name)}: von ${nr(c[0])} auf ${nr(c.at(-1))}"><polyline points="${P.map(p => p.map(n => n.toFixed(1)).join()).join(' ')}" fill="none" stroke="#7A1F33" stroke-width="2" stroke-linejoin="round"/><circle cx="${P.at(-1)[0]}" cy="${P.at(-1)[1]}" r="3.5" fill="#7A1F33"/></svg>`;
+}
+
+/* ---------- Werkzeuge ---------- */
+function werkzeuge() {
+  const w = ui.werkzeug; let c;
+  if (w === 'ideen') { const l = S.posts.filter(p => p.status === 'idee' && !p.date && passt(p)).reverse();
+    c = `<form id="idee" class="reihe" style="flex-wrap:nowrap;margin-bottom:16px"><input name="t" aria-label="Neue Idee" placeholder="Idee eintippen und Enter drücken" maxlength="300" required><button class="btn haupt">Ablegen</button></form>
+    <ul>${l.map(p => `<li class="zeile"><i class="punkt" style="--f:${farbe(p.project)}"></i><div class="haupttext"><button class="link" data-act="post" data-id="${p.id}">${esc(p.title)}</button>${p.text ? `<div class="klein leise">${esc(p.text.slice(0, 120))}</div>` : ''}</div>${kurz(p) ? `<span class="tag">${esc(kurz(p))}</span>` : ''}<button class="btn eng" data-act="einplanen" data-id="${p.id}" aria-label="${esc(p.title)} einplanen">Einplanen</button></li>`).join('') || '<li class="leer">Noch keine Ideen. Sie erscheinen auch neben dem Monatsplan.</li>'}</ul>`; }
+  else if (w === 'wieder') { const bis = plusTage(heute(), -ui.alter), m = messwerte();
+    const l = S.posts.filter(p => p.status === 'live' && p.date && p.date <= bis && passt(p)).map(p => ({p, r: quote(m.filter(x => x.p === p)), n: S.posts.filter(x => x.source === p.id).length})).sort((a, b) => (b.r ?? -1) - (a.r ?? -1));
+    c = `<div class="reihe" style="margin-bottom:14px"><label class="reihe">Älter als <select id="alter" style="width:auto">${opt([[30, '30 Tage'], [60, '60 Tage'], [90, '90 Tage'], [180, '180 Tage']], ui.alter)}</select></label><span class="leise">Die stärksten Beiträge stehen oben.</span></div>
+    <ul>${l.map(({p, r, n}) => `<li class="zeile"><i class="punkt" style="--f:${farbe(p.project)}"></i><div class="haupttext"><button class="link" data-act="post" data-id="${p.id}">${esc(p.title)}</button><div class="klein leise">${[fmt(p.date, {day: 'numeric', month: 'short', year: 'numeric'}), p.format, kurz(p), n ? `${n}-mal neu aufgelegt` : ''].filter(Boolean).map(esc).join(', ')}</div></div><b>${r === null ? '<span class="leise klein">ohne Zahlen</span>' : proz(r)}</b><button class="btn eng" data-act="neuauflegen" data-id="${p.id}" aria-label="${esc(p.title)} neu auflegen">Neu auflegen</button></li>`).join('') || '<li class="leer">Noch kein veröffentlichter Beitrag ist alt genug.</li>'}</ul>`; }
+  else { const l = [...S.rivals].reverse();
+    c = `<div class="reihe" style="margin-bottom:14px"><button class="btn haupt" data-act="rivalneu">+ Notiz</button></div><div class="raster">${l.map(r => `<article class="karte"><div class="reihe zwischen"><h2><button class="link" data-act="rival" data-id="${r.id}">${esc(r.name)}</button></h2><span class="tag${r.verdict === 'gut' ? ' rot' : ''}">${URTEIL[r.verdict]}</span></div><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.note)}</p><div class="reihe klein" style="margin-top:12px"><span class="leise">${[kanal(r.channel)?.name, fmt(r.date)].filter(Boolean).map(esc).join(', ')}</span>${url(r.url) ? `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--rot)">Ansehen<span class="sr">: ${esc(r.name)}</span></a>` : ''}<button class="btn eng" data-act="rividee" data-id="${r.id}" aria-label="Idee aus ${esc(r.name)} machen">Idee daraus machen</button></div></article>`).join('') || '<p class="leer breit">Sammle hier Profile und Beiträge anderer, die dir auffallen.</p>'}</div>`; }
+  return kopf('Werkzeuge') + `<div style="margin-bottom:20px">${um('werkzeug', [['ideen', 'Ideenspeicher'], ['wieder', 'Wiederverwerten'], ['rivalen', 'Wettbewerber']], w, 'Werkzeug')}</div>${c}`;
+}
+/* ---------- Einstellungen ---------- */
+function einstellungen() {
+  const z = (o, act, mehr = '') => `<li class="zeile"><i class="punkt" style="--f:${o.color}"></i><div class="haupttext"><button class="link" data-act="${act}" data-id="${o.id}">${esc(o.name)}</button></div>${mehr}</li>`, n = 'Notification' in window ? Notification.permission : 'fehlt';
+  return kopf('Einstellungen') + `<div class="raster">
+    <section class="karte"><h2>Sicherung und Umzug</h2><p>Alles liegt nur in diesem Browser. Für ein neues Gerät lädst du hier eine Datei herunter und liest sie dort wieder ein.</p><p class="klein leise" style="margin:8px 0 12px">Letzte Sicherung: ${S.settings.lastBackup ? relativ(S.settings.lastBackup) : 'noch keine'}</p>
+      <div class="reihe"><button class="btn haupt" data-act="export">Sicherung herunterladen</button><label class="btn" style="cursor:pointer">Sicherung einlesen<input type="file" id="import" class="sr" accept=".json,application/json"></label></div></section>
+    <section class="karte"><h2>Erinnerungen</h2><p>${{granted: 'Mitteilungen sind an. Sie kommen, solange das Tool geöffnet ist.', denied: 'Mitteilungen sind im Browser gesperrt. Du kannst sie dort in den Website-Einstellungen erlauben.', default: 'Erlaube Mitteilungen, damit du Erinnerungen auch in anderen Tabs siehst.', fehlt: 'Dieser Browser zeigt keine Mitteilungen. Erinnerungen erscheinen direkt im Tool.'}[n]}</p>
+      <div class="reihe" style="margin-top:12px">${n === 'default' ? '<button class="btn haupt" data-act="erlauben">Mitteilungen erlauben</button>' : ''}<button class="btn" data-act="icsalle">Alles als Kalenderdatei</button></div><p class="klein leise" style="margin-top:8px">Mit der Kalenderdatei erinnert dich dein Handy- oder Computerkalender auch bei geschlossenem Tool. Nach Änderungen lädst du sie neu.</p></section>
+    <section class="karte"><div class="reihe zwischen"><h2>Projekte</h2><button class="btn text eng" data-act="projektneu">+ Projekt</button></div><ul>${S.projects.map(p => z(p, 'projekt')).join('') || '<li class="leer">Noch keine Projekte.</li>'}</ul></section>
+    <section class="karte"><div class="reihe zwischen"><h2>Kanäle</h2><button class="btn text eng" data-act="kanalneu">+ Kanal</button></div><ul>${S.channels.map(c => z(c, 'kanalbearb', `<span class="tag">${esc(c.short)}</span>${c.hidden ? '<span class="leise klein">ausgeblendet</span>' : ''}`)).join('')}</ul></section>
+    <section class="karte"><h2>Themenbereiche und Ziel</h2><form id="themen">${S.topics.map(t => `<div class="check" data-t="${t.id}"><input name="n" value="${esc(t.name)}" aria-label="Themenbereich" maxlength="40"><input name="z" type="number" min="0" max="100" value="${t.target}" aria-label="Ziel in Prozent für ${esc(t.name)}" style="width:84px"><span>%</span></div>`).join('')}<div class="check" data-t=""><input name="n" aria-label="Neuer Themenbereich" placeholder="Neuer Bereich" maxlength="40"><input name="z" type="number" min="0" max="100" aria-label="Ziel in Prozent für den neuen Bereich" style="width:84px"><span>%</span></div><button class="btn eng">Übernehmen</button><p class="klein leise" style="margin-top:6px">Ein leerer Name entfernt den Bereich.</p></form></section>
+    <section class="karte"><h2>Formate</h2><form id="formate"><textarea name="f" rows="7" aria-label="Formate, eines pro Zeile">${esc(S.formats.join('\n'))}</textarea><div class="reihe" style="margin-top:8px"><button class="btn eng">Übernehmen</button><span class="klein leise">Ein Format pro Zeile</span></div></form></section>
+    <section class="karte breit"><h2>Alles löschen</h2><p style="margin-bottom:10px">Entfernt alle Inhalte aus diesem Browser. Lade vorher eine Sicherung herunter.</p><button class="btn" data-act="leeren">Alle Daten löschen</button></section></div>`;
+}
+
+/* ========== Navigation ========== */
+const NAV = {heute: ['Heute', 'M3 11l9-8 9 8v10H3zM10 21v-6h4v6'], notizen: ['Notizen', 'M5 3h10l4 4v14H5zM9 11h6M9 15h6'], aufgaben: ['Aufgaben', 'M4 4h16v16H4zM8 12l3 3 5-6'], kalender: ['Kalender', 'M4 6h16v15H4zM4 11h16M8 3v5M16 3v5'],
+  inhalt: ['Inhaltsplan', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'], insights: ['Insights', 'M5 20v-7M12 20V5M19 20v-11'], werkzeuge: ['Werkzeuge', 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V15h7v-1.1A6 6 0 0 0 12 3z'], einstellungen: ['Einstellungen', 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5']};
+const ort = () => Object.hasOwn(NAV, location.hash.slice(1)) ? location.hash.slice(1) : 'heute';
+let letzterTag = heute();
+function zeigen() {
+  const o = ort(), a = document.activeElement, m = $('#inhalt');
+  const merk = m.contains(a) ? (a.id ? '#' + CSS.escape(a.id) : a.dataset.act ? `[data-act="${a.dataset.act}"]` + ['id', 'd', 'h'].filter(k => a.dataset[k] != null).map(k => `[data-${k}="${a.dataset[k]}"]`).join('') : a.form?.id ? `#${a.form.id} [name="${a.name}"]` : '') : '';
+  const [s, e] = merk && a.id && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : [];
+  const roll = $('#ntext')?.scrollTop;
+  $('#nav').innerHTML = Object.entries(NAV).map(([k, [n, d]]) => `<a href="#${k}"${k === o ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('');
+  m.innerHTML = V[o](); document.title = `${NAV[o][0]} · Marketing Tool`;
+  if (innerWidth <= 760) { $('#nav [aria-current]').scrollIntoView({inline: 'nearest', block: 'nearest'}); const w = $('.woche'), t = w && $('.wkopf.heute', w); if (t) w.scrollLeft = t.offsetLeft - 60; }
+  if (roll && $('#ntext')) $('#ntext').scrollTop = roll;
+  if (merk) { const z = m.querySelector(merk); z?.focus({preventScroll: true}); if (z && s != null) try { z.setSelectionRange(s, e); } catch {} }
+}
+addEventListener('hashchange', () => { zeigen(); scrollTo(0, 0); $('#inhalt').focus({preventScroll: true}); });
+
+/* ========== Aktionen ========== */
+const neuePost = (o = {}) => fPost(leererPost({channels: ui.kanal ? [ui.kanal] : [], ...o}), true);
+const idee = o => { S.posts.push(leererPost(o)); aendern(); };
+const A = {
+  skip: () => $('#inhalt').focus(),
+  dlgzu: () => schmutzig && $('#verwerfen').hidden ? warnen() : dlg.close(), verwerfen: () => dlg.close(), dlgweg: () => { const f = dlgWeg; dlg.close(); f(); },
+  cneu: () => { $('#cl').insertAdjacentHTML('beforeend', checkZeile()); $$('#cl .ct').at(-1).focus(); schmutzig = true; }, cweg: b => { b.parentElement.remove(); schmutzig = true; },
+  projektneu: () => fProjekt(), projekt: b => fProjekt(projekt(b.dataset.id)), kanalneu: () => fKanal(), kanalbearb: b => fKanal(kanal(b.dataset.id)),
+  terminneu: b => fTermin({date: b.dataset.d || (ort() === 'kalender' ? ui.tag : heute()), ...(b.dataset.h ? {start: p2(b.dataset.h) + ':00', end: +b.dataset.h === 23 ? '23:59' : p2(+b.dataset.h + 1) + ':00'} : {})}),
+  fokusneu: () => fTermin({kind: 'fokus', title: 'Konzentriert arbeiten', date: ui.tag, end: '11:00'}), termin: b => fTermin(finde('events', b.dataset.id)),
+  aufgabeneu: b => fAufgabe({due: b.dataset.d || ''}), aufgabe: b => fAufgabe(finde('tasks', b.dataset.id)), haken: b => abhaken(b.dataset.id),
+  erinnerungneu: () => fErinnerung(), erinnerung: b => fErinnerung(finde('reminders', b.dataset.id)),
+  rhaken: b => { const r = finde('reminders', b.dataset.id); r.done = true; aendern(); melde('Erinnerung erledigt.', ['Rückgängig', () => { r.done = false; const q = finde('reminders', r.id); if (q) q.done = false; aendern(); }]); },
+  postneu: b => neuePost(b.dataset.d ? {date: b.dataset.d, status: 'entwurf'} : {}), post: b => { fPost(finde('posts', b.dataset.id)); if (b.dataset.zahlen) $('#zahlen').scrollIntoView(); },
+  einplanen: b => { const p = finde('posts', b.dataset.id); fPost({...p, date: plusTage(heute(), 1), status: 'entwurf'}); },
+  neuauflegen: b => { const p = finde('posts', b.dataset.id); neuePost({title: p.title, text: p.text, project: p.project, channels: [...p.channels], topic: p.topic, format: p.format, source: p.id}); },
+  rivalneu: () => fRival(), rival: b => fRival(finde('rivals', b.dataset.id)), rividee: b => { const r = finde('rivals', b.dataset.id); neuePost({title: `Idee nach ${r.name}`, text: [r.note, r.url].filter(Boolean).join('\n'), channels: r.channel ? [r.channel] : []}); },
+  vorschlag: () => { const f = insights.v.format; for (let i = 1; i < 3; i++) S.posts.push(leererPost({title: `${f}-Idee ${i}`, format: f, channels: ui.ikanal ? [ui.ikanal] : []})); aendern(); melde('Zwei Ideen liegen jetzt im Ideenspeicher und neben dem Monatsplan.'); },
+  follower: () => fFollower(), kanal: b => { ui.kanal = b.dataset.id; zeigen(); }, planart: b => { ui.plan = b.dataset.id; zeigen(); }, werkzeug: b => { ui.werkzeug = b.dataset.id; zeigen(); }, zeitraum: b => { ui.zeitraum = b.dataset.id; zeigen(); },
+  mgeh: b => { ui.monat = +b.dataset.id ? plusMonate(ui.monat + '-01', +b.dataset.id).slice(0, 7) : heute().slice(0, 7); zeigen(); },
+  kalart: b => { ui.kal = b.dataset.id; zeigen(); }, kalgeh: b => { const n = +b.dataset.id; ui.tag = !n ? heute() : ui.kal === 'woche' ? plusTage(ui.tag, 7 * n) : plusMonate(ui.tag, n); zeigen(); },
+  ordner: b => { ui.ordner = b.dataset.id; zeigen(); }, ordnerneu: () => fOrdner({parent: ui.ordner}), ordnerbearb: b => fOrdner(finde('folders', b.dataset.id)),
+  notiz: b => { ui.notiz = b.dataset.id; zeigen(); }, notizneu: () => { const n = {id: uid(), title: '', body: '', folder: ui.ordner, project: ui.projekt, updated: Date.now()}; S.notes.push(n); ui.notiz = n.id; ui.suche = ''; aendern(); $('#ntitel').focus(); },
+  notizweg: () => loesche('notes', ui.notiz, 'Notiz'),
+  nzuaufgabe: () => { const n = finde('notes', ui.notiz); fAufgabe({title: n.title, note: n.body, project: n.project}); }, nzupost: () => { const n = finde('notes', ui.notiz); neuePost({title: n.title, text: n.body, project: n.project}); },
+  export: exportieren, icsalle: icsAlle, ics: b => { const e = icsEintrag(b.dataset.k, finde(b.dataset.k, b.dataset.id)); datei('termin.ics', ics([e]), 'text/calendar'); },
+  erlauben: async () => { await Notification.requestPermission(); zeigen(); },
+  demo: () => { S = beispiele(); aendern(); },
+  leeren: async () => { const demo = S.settings.demo; if (!demo && !await frage('Wirklich alles löschen?', 'Alle Notizen, Aufgaben, Termine, Beiträge und Zahlen verschwinden aus diesem Browser.', 'Alles löschen')) return;
+    const alt = S; S = neu(); ui.projekt = ui.notiz = ui.ordner = ui.kanal = ui.ikanal = ''; aendern(); if (!demo) melde('Alles gelöscht.', ['Rückgängig', () => { S = alt; aendern(); }], 20000); }
+};
+function fOrdner(o) {
+  const sub = id => [id, ...S.folders.filter(f => f.parent === id).flatMap(f => sub(f.id))], nicht = o.id ? sub(o.id) : [];
+  dialog(o.id ? 'Ordner bearbeiten' : 'Neuer Ordner', `${feld('Name', 'name', o.name, 'required maxlength="80" autofocus')}${wahl('Liegt in', 'parent', [['', 'Oberste Ebene'], ...S.folders.filter(f => !nicht.includes(f.id)).map(f => [f.id, f.name])], o.parent)}`, w => setze('folders', o.id, w),
+  {loeschen: o.id && (async () => { if (!await frage('Ordner löschen?', 'Notizen und Unterordner darin bleiben erhalten und rücken eine Ebene nach oben.', 'Löschen')) return;
+    S.notes.forEach(n => { if (n.folder === o.id) n.folder = o.parent; }); S.folders.forEach(f => { if (f.parent === o.id) f.parent = o.parent; }); S.folders = S.folders.filter(f => f.id !== o.id); if (ui.ordner === o.id) ui.ordner = o.parent; aendern(); })});
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.tagName === 'A') e.preventDefault(); A[b.dataset.act](b); });
+// Beiträge sind Links, weil Firefox keine Knöpfe ziehen lässt. Die Leertaste soll trotzdem wie bei Knöpfen wirken.
+document.addEventListener('keydown', e => { if (e.key === ' ' && e.target.matches?.('a.post')) { e.preventDefault(); e.target.click(); } });
+document.addEventListener('submit', e => {
+  const f = e.target; if (dlg.contains(f) || f.method === 'dialog') return; e.preventDefault();
+  if (f.id === 'schnell' || f.id === 'idee') { const t = f.t.value.trim(); if (!t) return; f.reset();
+    if (f.id === 'idee') idee({title: t}); else { S.tasks.push({id: uid(), title: t, due: '', prio: false, project: ui.projekt, repeat: '', remindAt: '', done: false, doneAt: '', note: ''}); aendern(); } $(`#${f.id} input`).focus(); }
+  if (f.id === 'themen') { S.topics = $$('[data-t]', f).map(z => ({id: z.dataset.t || uid(), name: $('[name=n]', z).value.trim(), target: +$('[name=z]', z).value || 0})).filter(t => t.name); aendern(); melde('Themenbereiche gespeichert.'); }
+  if (f.id === 'formate') { S.formats = [...new Set(f.f.value.split('\n').map(x => x.trim().slice(0, 40)).filter(Boolean))]; aendern(); melde('Formate gespeichert.'); }
+});
+document.addEventListener('change', e => {
+  const t = e.target, v = t.value, n = finde('notes', ui.notiz);
+  if (t.id === 'pfilter') { ui.projekt = v; zeigen(); } if (t.id === 'ikanal') { ui.ikanal = v; zeigen(); } if (t.id === 'alter') { ui.alter = v; zeigen(); }
+  if (t.id === 'nordner') { n.folder = v; aendern(); } if (t.id === 'nprojekt') { n.project = v; aendern(); }
+  if (t.id === 'import' && t.files[0]) { importieren(t.files[0]); t.value = ''; } if (t.id === 'csv' && t.files[0]) { csvOeffnen(t.files[0]); t.value = ''; }
+});
+let tippt;
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'suche') { ui.suche = t.value; zeigen(); }
+  if (t.id === 'ntitel' || t.id === 'ntext') { const n = finde('notes', ui.notiz); if (!n) return; n[t.id === 'ntitel' ? 'title' : 'body'] = t.value; n.updated = Date.now();
+    const b = $(`.nkarte[data-id="${n.id}"] b`); if (b) b.textContent = n.title || 'Ohne Titel'; clearTimeout(tippt); tippt = setTimeout(() => { tippt = 0; sichern(); }, 250); }
+});
+const sofort = () => { if (tippt) { clearTimeout(tippt); tippt = 0; sichern(); } };
+addEventListener('pagehide', sofort); document.addEventListener('visibilitychange', () => { if (document.hidden) sofort(); else tagPruefen(); });
+
+/* Ziehen mit der Maus. Ohne Maus geht dasselbe über Datum und Status im Beitrag. */
+let gezogen = '';
+document.addEventListener('dragstart', e => { const p = e.target.closest?.('.post'); if (p) { gezogen = p.dataset.id; e.dataTransfer.setData('text/plain', gezogen); e.dataTransfer.effectAllowed = 'move'; } });
+document.addEventListener('dragover', e => { const z = e.target.closest?.('[data-ziel]'); $$('.ziel').forEach(x => x !== z && x.classList.remove('ziel')); if (gezogen && z) { e.preventDefault(); z.classList.add('ziel'); } });
+document.addEventListener('dragend', () => { gezogen = ''; $$('.ziel').forEach(x => x.classList.remove('ziel')); });
+document.addEventListener('drop', e => { const z = e.target.closest?.('[data-ziel]'), p = gezogen && finde('posts', gezogen); if (!z || !p) return; e.preventDefault(); gezogen = '';
+  const {ziel, wert} = z.dataset;
+  if (ziel === 'date') { if (!wert && p.status !== 'idee') return melde('Nur Ideen können ohne Datum liegen.'), zeigen(); p.date = wert; }
+  else if (wert !== 'idee' && !p.date) return fPost({...p, status: wert}); else p.status = wert;
+  aendern(); });
+function tagPruefen() { if (heute() !== letzterTag) { if (ui.tag === letzterTag) ui.tag = heute(); letzterTag = heute(); if (!dlg.open) zeigen(); } ticken(); }
+
+/* ========== Beispieldaten ========== */
+function beispiele() {
+  const s = neu(), h = heute(), t = n => plusTage(h, n); s.settings.demo = true;
+  s.projects = [['a', 'Café Morgenrot', '#7A1F33'], ['b', 'Studio Nord', '#C4798A'], ['c', 'Eigene Marke', '#4F6272']].map(([id, name, color]) => ({id, name, color}));
+  s.folders = [{id: 'f1', name: 'Kampagnen', parent: ''}, {id: 'f2', name: 'Frühjahr', parent: 'f1'}, {id: 'f3', name: 'Kunden', parent: ''}];
+  s.notes = [['n1', 'Botschaft Frühjahr', 'Kernaussage: Frischer Kaffee, kurze Wege.\n\nBelege\n- Eigene Röstung\n- Regionale Milch\n\nAufruf: Tisch reservieren', 'f2', 'a'], ['n2', 'Fragen ans Team', 'Wer fotografiert?\nWann ist das neue Logo fertig?', 'f3', 'b']].map(([id, title, body, folder, project], i) => ({id, title, body, folder, project, updated: Date.now() - i * 9e7}));
+  s.tasks = [['Fotos für Reel auswählen', h, true, 'a'], ['Blogartikel Korrektur lesen', h, false, 'c'], ['Angebot verschicken', t(2), false, 'b'], ['Redaktionstermin vorbereiten', '', false, 'c']].map(([title, due, prio, project], i) => ({id: 't' + i, title, due, prio, project, repeat: '', remindAt: '', done: false, doneAt: '', note: ''}));
+  s.events = [['Texte für die Woche', 'fokus', h, '09:00', '11:00', 'a'], ['Kundengespräch', 'termin', h, '14:00', '15:00', 'b'], ['Redaktionsrunde', 'termin', t(1), '10:00', '11:00', 'c'], ['Videoschnitt', 'fokus', t(2), '13:00', '16:00', 'a']].map(([title, kind, date, start, end, project], i) => ({id: 'e' + i, title, kind, date, start, end, project, task: '', remind: '', note: ''}));
+  s.reminders = [{id: 'r1', title: 'Zahlen eintragen', at: `${t(1)}T17:00`, done: false, project: ''}];
+  const P = o => s.posts.push({...leererPost(), checklist: [], project: 'a', ...o});
+  const fo = ['Reel', 'Karussell', 'Bild'], th = ['wissen', 'einblicke', 'verkauf', 'wissen'], ti = ['Ein Morgen in der Rösterei', 'Fünf Tipps für besseren Kaffee', 'Neue Karte', 'Hinter den Kulissen', 'Team stellt sich vor', 'Rezept der Woche'], uh = ['08:30', '12:00', '18:30'];
+  for (let i = 0; i < 24; i++) { const r = 700 + (i * 137) % 900, q = [.062, .046, .022][i % 3] * (1 + (i % 5) / 20), ig = i % 4 !== 3;
+    P({id: 'p' + i, title: ti[i % 6], format: fo[i % 3], topic: th[i % 4], date: t(-2 - i * 3), time: uh[i % 3], status: 'live', project: 'abc'[i % 3], channels: ig ? ['ig'] : ['li'], metrics: {[ig ? 'ig' : 'li']: {reach: r, likes: Math.round(r * q * .7), comments: Math.round(r * q * .1), shares: Math.round(r * q * .08), saves: Math.round(r * q * .12), clicks: i % 7 * 4, leads: i % 9 === 0 ? 2 : 0}}}); }
+  [['Frühstück in 30 Sekunden', 'Reel', 1, 'geplant', 'a', ['ig', 'tt']], ['Was gute Gestaltung spart', 'Textbeitrag', 3, 'geplant', 'b', ['li']], ['Drei Fehler im Contentplan', 'Karussell', 4, 'entwurf', 'c', ['ig', 'li']], ['Fallstudie Relaunch', 'Blogartikel', 7, 'entwurf', 'b', ['web', 'li']], ['Umfrage Lieblingssorte', 'Story', 9, 'idee', 'a', ['ig']]].forEach(([title, format, n, status, project, channels], i) => P({id: 'q' + i, title, format, date: t(n), time: '09:00', status, project, channels}));
+  P({id: 'i1', title: 'Kundenstimmen als Serie', channels: ['ig', 'li']}); P({id: 'i2', title: 'Blick in die Werkstatt', project: 'c', channels: ['tt']});
+  for (let i = 0; i < 9; i++) s.followers.push({id: 'x' + i, channel: 'ig', date: t(-56 + i * 7), count: 1180 + i * 21 + i % 3 * 9}, {id: 'y' + i, channel: 'li', date: t(-56 + i * 7), count: 430 + i * 8});
+  s.rivals = [{id: 'w1', name: 'Kaffeehaus am Markt', channel: 'ig', url: '', note: 'Kurze Reels mit immer gleichem Einstieg. Viele Kommentare auf Fragen in der Caption.', verdict: 'gut', date: h}];
+  return s;
+}
+
+/* ========== Start ========== */
+zeigen(); ticken(); setInterval(tagPruefen, 15000);
+navigator.storage?.persist?.().catch(() => {});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
